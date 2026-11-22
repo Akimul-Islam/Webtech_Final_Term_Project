@@ -29,7 +29,7 @@ if (profileForm) {
 
     document.getElementById('topbarUserName').textContent = fullName;
 
-    profileBanner.textContent = 'Profile changes validated (ready for PHP database update).';
+    profileBanner.textContent = 'Profile changes validated.';
     profileBanner.className = 'status-banner status-success';
   });
 }
@@ -65,7 +65,7 @@ if (passwordForm) {
       return;
     }
 
-    passwordBanner.textContent = 'Password validated! (PHP will hash and save to database).';
+    passwordBanner.textContent = 'Password validated!.';
     passwordBanner.className = 'status-banner status-success';
     passwordForm.reset();
   });

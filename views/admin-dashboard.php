@@ -15,14 +15,14 @@
 
     <aside class="sidebar sidebar-dark">
       <div class="sidebar-brand">
-        <a href="index.html" class="brand-logo brand-logo-light">
+        <a href="index.php?page=home" class="brand-logo brand-logo-light">
           <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
           <span>localnest</span>
         </a>
       </div>
 
       <nav class="sidebar-nav" aria-label="Admin Sidebar Navigation">
-        <a href="admin-dashboard.html" class="sidebar-link active">
+        <a href="index.php?page=admin-dashboard" class="sidebar-link active">
           <i class="fa-solid fa-table-cells-large"></i>
           <span>Dashboard</span>
         </a>
@@ -42,14 +42,14 @@
           <span>Commission Settings</span>
         </a>
 
-        <a href="profile-settings.html" class="sidebar-link">
+        <a href="index.php?page=profile-settings" class="sidebar-link">
           <i class="fa-regular fa-user"></i>
           <span>Profile Settings</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="login.html" id="logoutBtn" class="sidebar-link">
+        <a href="index.php?page=logout" id="logoutBtn" class="sidebar-link">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Logout</span>
         </a>
@@ -88,7 +88,8 @@
             </div>
           </div>
 
-          <form id="commissionForm" class="commission-grid" novalidate>
+          <form id="commissionForm" method="POST" action="index.php?page=admin-dashboard" class="commission-grid" novalidate>
+            <input type="hidden" name="form_type" value="update_commission" />
 
             <div>
               <label for="commissionRateInput" class="form-label">
@@ -99,6 +100,7 @@
                 <input
                   type="number"
                   id="commissionRateInput"
+                  name="commission_rate"
                   class="form-control"
                   value="10"
                   min="0"

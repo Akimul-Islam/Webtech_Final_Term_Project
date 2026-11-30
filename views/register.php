@@ -9,11 +9,11 @@
 <body class="auth-page" data-page="register">
 
   <header class="auth-header">
-    <a href="index.html" class="brand-logo">
+    <a href="index.php?page=home" class="brand-logo">
       <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
       <span>localnest</span>
     </a>
-    <a href="index.html" class="auth-header-link">Back to Home</a>
+    <a href="index.php?page=home" class="auth-header-link">Back to Home</a>
   </header>
 
   <main class="auth-main">
@@ -23,7 +23,7 @@
 
       <div id="registerStatusBanner" class="status-banner is-hidden" role="alert"></div>
 
-      <form id="registerForm" novalidate>
+      <form id="registerForm" method="POST" action="index.php?page=register" novalidate>
         <div class="form-group">
           <label for="regFullName" class="form-label">Full Name</label>
           <input
@@ -89,7 +89,7 @@
       </form>
 
       <p class="auth-footer-text">
-        Already have an account? <a href="login.html">Log in</a>
+        Already have an account? <a href="index.php?page=login">Log in</a>
       </p>
     </section>
   </main>

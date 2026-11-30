@@ -3,6 +3,7 @@ const requestRows = document.querySelectorAll('#tourBidRequestsBody tr');
 const bidTargetSummary = document.getElementById('bidTargetSummary');
 const bidProposedPrice = document.getElementById('bidProposedPrice');
 const bidProposedItinerary = document.getElementById('bidProposedItinerary');
+const selectedTourRequestInput = document.getElementById('selectedTourRequestInput');
 const submitTourBidForm = document.getElementById('submitTourBidForm');
 
 for (let i = 0; i < requestRows.length; i++) {
@@ -24,6 +25,9 @@ for (let i = 0; i < requestRows.length; i++) {
       'For ' + traveler + ' · ' + destination + ' · ' + date + ' · ' + group;
     bidProposedPrice.value = row.getAttribute('data-price');
     bidProposedItinerary.value = row.getAttribute('data-itinerary');
+    if (selectedTourRequestInput) {
+      selectedTourRequestInput.value = traveler;
+    }
   });
 }
 

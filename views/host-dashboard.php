@@ -14,14 +14,14 @@
 
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <a href="index.html" class="brand-logo">
+        <a href="index.php?page=home" class="brand-logo">
           <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
           <span>localnest</span>
         </a>
       </div>
 
       <nav class="sidebar-nav" aria-label="Host Sidebar Navigation">
-        <a href="host-dashboard.html" class="sidebar-link active">
+        <a href="index.php?page=host-dashboard" class="sidebar-link active">
           <i class="fa-solid fa-table-cells-large"></i>
           <span>Dashboard</span>
         </a>
@@ -41,14 +41,14 @@
           <span>Booking Requests</span>
         </a>
 
-        <a href="profile-settings.html" class="sidebar-link">
+        <a href="index.php?page=profile-settings" class="sidebar-link">
           <i class="fa-solid fa-gear"></i>
           <span>Profile Settings</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="login.html" id="logoutBtn" class="sidebar-link">
+        <a href="index.php?page=logout" id="logoutBtn" class="sidebar-link">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Logout</span>
         </a>
@@ -157,10 +157,11 @@
               </div>
             </div>
 
-            <form id="seasonalPricingForm" novalidate>
+            <form id="seasonalPricingForm" method="POST" action="index.php?page=host-dashboard" novalidate>
+              <input type="hidden" name="form_type" value="seasonal_pricing" />
               <div class="form-group">
                 <label for="seasonalListingSelect" class="form-label">Select Homestay Listing</label>
-                <select id="seasonalListingSelect" class="form-control">
+                <select id="seasonalListingSelect" name="homestay_listing" class="form-control">
                   <option value="Srimangal Green Homestay">Srimangal Green Homestay</option>
                   <option value="Cox's Bazar Sea Breeze Villa">Cox's Bazar Sea Breeze Villa</option>
                 </select>
@@ -169,7 +170,7 @@
               <div class="form-row-2">
                 <div class="form-group mb-4">
                   <label for="seasonTypeSelect" class="form-label">Season/Day Type</label>
-                  <select id="seasonTypeSelect" class="form-control">
+                  <select id="seasonTypeSelect" name="season_type" class="form-control">
                     <option value="Weekend">Weekend</option>
                     <option value="Holiday">Holiday</option>
                     <option value="Custom Dates">Custom Dates</option>
@@ -181,6 +182,7 @@
                   <input
                     type="number"
                     id="seasonalPriceInput"
+                    name="price_per_night"
                     class="form-control"
                     value="1800.00"
                     min="500"
@@ -199,6 +201,7 @@
                   <input
                     type="text"
                     id="seasonStartDate"
+                    name="start_date"
                     class="form-control"
                     value="12/01/2026"
                     placeholder="MM/DD/YYYY"
@@ -211,6 +214,7 @@
                   <input
                     type="text"
                     id="seasonEndDate"
+                    name="end_date"
                     class="form-control"
                     value="12/20/2026"
                     placeholder="MM/DD/YYYY"

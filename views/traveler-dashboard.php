@@ -14,19 +14,19 @@
 
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <a href="index.html" class="brand-logo">
+        <a href="index.php?page=home" class="brand-logo">
           <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
           <span>localnest</span>
         </a>
       </div>
 
       <nav class="sidebar-nav" aria-label="Traveler Sidebar Navigation">
-        <a href="traveler-dashboard.html" class="sidebar-link active">
+        <a href="index.php?page=traveler-dashboard" class="sidebar-link active">
           <i class="fa-solid fa-table-cells-large"></i>
           <span>Dashboard</span>
         </a>
 
-        <a href="index.html#featuredSection" class="sidebar-link">
+        <a href="index.php?page=home#featuredSection" class="sidebar-link">
           <i class="fa-regular fa-compass"></i>
           <span>Browse Stays/Tours</span>
         </a>
@@ -41,14 +41,14 @@
           <span>Messages</span>
         </a>
 
-        <a href="profile-settings.html" class="sidebar-link">
+        <a href="index.php?page=profile-settings" class="sidebar-link">
           <i class="fa-solid fa-gear"></i>
           <span>Profile Settings</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="login.html" id="logoutBtn" class="sidebar-link">
+        <a href="index.php?page=logout" id="logoutBtn" class="sidebar-link">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Logout</span>
         </a>
@@ -87,10 +87,11 @@
               </div>
             </div>
 
-            <form id="addItineraryForm" class="itinerary-controls" novalidate>
+            <form id="addItineraryForm" method="POST" action="index.php?page=traveler-dashboard" class="itinerary-controls" novalidate>
+              <input type="hidden" name="form_type" value="add_itinerary" />
               <div>
                 <label for="savedListingSelect" class="form-label">Saved destination / listing</label>
-                <select id="savedListingSelect" class="form-control">
+                <select id="savedListingSelect" name="saved_listing" class="form-control">
                   <option value="Sylhet · Jaflong & Dawki River Tour|Tour|Evening · group price|1500">
                     Sylhet &middot; Jaflong &amp; Dawki River Tour (&#2547;1,500)
                   </option>
@@ -111,6 +112,7 @@
                 <input
                   type="number"
                   id="itineraryDayInput"
+                  name="day_number"
                   class="form-control"
                   value="3"
                   min="1"
@@ -347,13 +349,15 @@
                 </div>
               </div>
 
-              <form id="ajaxNegotiationForm" class="chat-composer" novalidate>
+              <form id="ajaxNegotiationForm" method="POST" action="index.php?page=traveler-dashboard" class="chat-composer" novalidate>
+                <input type="hidden" name="form_type" value="send_negotiation" />
                 <div class="chat-composer-grid">
                   <div>
                     <label for="negotiationMessageInput" class="form-label">Message</label>
                     <input
                       type="text"
                       id="negotiationMessageInput"
+                      name="message"
                       class="form-control"
                       value="Would you accept &#2547;2,200 for the two-night stay?"
                       placeholder="Write a message to negotiate..."
@@ -366,6 +370,7 @@
                     <input
                       type="number"
                       id="negotiationOfferInput"
+                      name="offer_price"
                       class="form-control"
                       value="2200"
                       min="1"

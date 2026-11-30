@@ -42,11 +42,11 @@ if (registerForm) {
     statusBanner.className = 'status-banner status-success';
 
     if (role === 'Host') {
-      window.location.href = 'host-dashboard.html';
+      window.location.href = 'index.php?page=host-dashboard';
     } else if (role === 'Guide') {
-      window.location.href = 'guide-dashboard.html';
+      window.location.href = 'index.php?page=guide-dashboard';
     } else {
-      window.location.href = 'traveler-dashboard.html';
+      window.location.href = 'index.php?page=traveler-dashboard';
     }
   });
 }

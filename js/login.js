@@ -29,6 +29,6 @@ if (loginForm) {
     statusBanner.textContent = 'Validation passed! Redirecting to dashboard...';
     statusBanner.className = 'status-banner status-success';
 
-    window.location.href = 'traveler-dashboard.html';
+    window.location.href = 'index.php?page=traveler-dashboard';
   });
 }

@@ -609,8 +609,66 @@ button, input, select {
   font-size: 0.9rem;
 }
 
+.is-hidden {
+  display: none;
+}
+
+.mb-6 {
+  margin-bottom: 6px;
+}
+
+.mt-8 {
+  margin-top: 8px;
+}
+
+.file-input-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: #ffffff;
+  padding: 4px;
+  gap: 10px;
+}
+
+.file-input-btn {
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.file-input-name {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 78px;
+  line-height: 1.5;
+}
+
+.rule-right-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.listing-grid-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 22px;
+  align-items: start;
+}
+
 @media (max-width: 1024px) {
-  .grid-2-col {
+  .grid-2-col,
+  .listing-grid-layout {
     grid-template-columns: 1fr;
   }
 }

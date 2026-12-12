@@ -12,26 +12,26 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <a href="index.html" class="brand-logo">
+        <a href="index.php?page=home" class="brand-logo">
           <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
           <span>localnest</span>
         </a>
       </div>
 
       <nav class="sidebar-nav" aria-label="Profile Sidebar Navigation">
-        <a href="traveler-dashboard.html" id="backToDashboardLink" class="sidebar-link">
+        <a href="index.php?page=traveler-dashboard" id="backToDashboardLink" class="sidebar-link">
           <i class="fa-solid fa-arrow-left"></i>
           <span>Back to Dashboard</span>
         </a>
 
-        <a href="profile-settings.html" class="sidebar-link active">
+        <a href="index.php?page=profile-settings" class="sidebar-link active">
           <i class="fa-regular fa-user"></i>
           <span>Profile Settings</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="login.html" id="logoutBtn" class="sidebar-link">
+        <a href="index.php?page=logout" id="logoutBtn" class="sidebar-link">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Logout</span>
         </a>
@@ -67,7 +67,8 @@
 
             <div id="profileStatusBanner" class="status-banner is-hidden" role="status"></div>
 
-            <form id="profileInfoForm" novalidate>
+            <form id="profileInfoForm" method="POST" action="index.php?page=profile-settings" enctype="multipart/form-data" novalidate>
+              <input type="hidden" name="form_type" value="profile_info" />
               <div class="photo-upload-row">
                 <div id="profilePreviewAvatar" class="avatar-circle avatar-lg">AI</div>
                 <div>
@@ -78,6 +79,7 @@
                     <input
                       type="file"
                       id="profilePhotoInput"
+                      name="profile_photo"
                       accept="image/jpeg,image/png"
                       class="is-hidden"
                     />
@@ -92,6 +94,7 @@
                 <input
                   type="text"
                   id="profileFullName"
+                  name="full_name"
                   class="form-control"
                   value="MD. Akimul Islam"
                   required
@@ -103,6 +106,7 @@
                 <input
                   type="email"
                   id="profileEmail"
+                  name="email"
                   class="form-control"
                   value="akimul.islam@example.com"
                   required
@@ -114,6 +118,7 @@
                 <input
                   type="tel"
                   id="profilePhone"
+                  name="phone"
                   class="form-control"
                   value="+880 1711-234567"
                   required
@@ -134,12 +139,14 @@
 
             <div id="passwordStatusBanner" class="status-banner is-hidden" role="status"></div>
 
-            <form id="changePasswordForm" novalidate>
+            <form id="changePasswordForm" method="POST" action="index.php?page=profile-settings" novalidate>
+              <input type="hidden" name="form_type" value="change_password" />
               <div class="form-group">
                 <label for="currentPassword" class="form-label">Current Password</label>
                 <input
                   type="password"
                   id="currentPassword"
+                  name="current_password"
                   class="form-control"
                   placeholder="Enter your current password"
                   required
@@ -151,6 +158,7 @@
                 <input
                   type="password"
                   id="newPassword"
+                  name="new_password"
                   class="form-control"
                   placeholder="Enter a new password"
                   required
@@ -163,6 +171,7 @@
                 <input
                   type="password"
                   id="confirmNewPassword"
+                  name="confirm_new_password"
                   class="form-control"
                   placeholder="Re-enter your new password"
                   required

@@ -13,7 +13,7 @@
   <header class="public-navbar">
     <div class="container navbar-inner">
       <!-- Brand Logo -->
-      <a href="index.html" class="brand-logo" aria-label="Localnest Home">
+      <a href="index.php?page=home" class="brand-logo" aria-label="Localnest Home">
         <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
         <span>localnest</span>
       </a>
@@ -22,12 +22,12 @@
         <a href="#featuredSection" class="nav-link active" data-nav-filter="all">Home</a>
         <a href="#featuredSection" class="nav-link" data-nav-filter="Homestay">Homestays</a>
         <a href="#featuredSection" class="nav-link" data-nav-filter="Local tour">Local Tours</a>
-        <a href="register.html" class="nav-link">Become a Host/Guide</a>
+        <a href="index.php?page=register" class="nav-link">Become a Host/Guide</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="login.html" class="btn btn-outline-primary">Login</a>
-        <a href="register.html" class="btn btn-primary">Register</a>
+        <a href="index.php?page=login" class="btn btn-outline-primary">Login</a>
+        <a href="index.php?page=register" class="btn btn-primary">Register</a>
       </div>
     </div>
   </header>
@@ -41,7 +41,8 @@
         </p>
 
 
-        <form id="homeSearchForm" class="search-bar-card" novalidate>
+        <form id="homeSearchForm" method="GET" action="index.php" class="search-bar-card" novalidate>
+          <input type="hidden" name="page" value="home" />
           <div class="search-field">
             <label for="searchDestination">Destination</label>
             <div class="input-with-icon">
@@ -49,6 +50,7 @@
               <input
                 type="text"
                 id="searchDestination"
+                name="destination"
                 class="form-control"
                 placeholder="Where do you want to go?"
               />
@@ -62,6 +64,7 @@
               <input
                 type="text"
                 id="searchDate"
+                name="date"
                 class="form-control"
                 placeholder="Select a date"
                 onfocus="this.type='date'"
@@ -74,7 +77,7 @@
             <label for="searchCategory">Category</label>
             <div class="input-with-icon">
               <i class="fa-solid fa-border-all"></i>
-              <select id="searchCategory" class="form-control">
+              <select id="searchCategory" name="category" class="form-control">
                 <option value="all">Homestay or Tour</option>
                 <option value="Homestay">Homestay</option>
                 <option value="Local tour">Local Tour</option>
@@ -130,7 +133,7 @@
               </p>
               <div class="listing-footer">
                 <div class="listing-price">&#2547;2,200 <span>/ night</span></div>
-                <a href="traveler-dashboard.html" class="btn btn-primary">View / Book</a>
+                <a href="index.php?page=traveler-dashboard" class="btn btn-primary">View / Book</a>
               </div>
             </div>
           </article>
@@ -162,7 +165,7 @@
               </p>
               <div class="listing-footer">
                 <div class="listing-price">&#2547;800 <span>/ tour</span></div>
-                <a href="traveler-dashboard.html" class="btn btn-primary">View / Book</a>
+                <a href="index.php?page=traveler-dashboard" class="btn btn-primary">View / Book</a>
               </div>
             </div>
           </article>
@@ -194,7 +197,7 @@
               </p>
               <div class="listing-footer">
                 <div class="listing-price">&#2547;1,800 <span>/ night</span></div>
-                <a href="traveler-dashboard.html" class="btn btn-primary">View / Book</a>
+                <a href="index.php?page=traveler-dashboard" class="btn btn-primary">View / Book</a>
               </div>
             </div>
           </article>
@@ -226,7 +229,7 @@
               </p>
               <div class="listing-footer">
                 <div class="listing-price">&#2547;1,200 <span>/ tour</span></div>
-                <a href="traveler-dashboard.html" class="btn btn-primary">View / Book</a>
+                <a href="index.php?page=traveler-dashboard" class="btn btn-primary">View / Book</a>
               </div>
             </div>
           </article>
@@ -258,7 +261,7 @@
               </p>
               <div class="listing-footer">
                 <div class="listing-price">&#2547;2,000 <span>/ night</span></div>
-                <a href="traveler-dashboard.html" class="btn btn-primary">View / Book</a>
+                <a href="index.php?page=traveler-dashboard" class="btn btn-primary">View / Book</a>
               </div>
             </div>
           </article>
@@ -290,7 +293,7 @@
               </p>
               <div class="listing-footer">
                 <div class="listing-price">&#2547;1,500 <span>/ tour</span></div>
-                <a href="traveler-dashboard.html" class="btn btn-primary">View / Book</a>
+                <a href="index.php?page=traveler-dashboard" class="btn btn-primary">View / Book</a>
               </div>
             </div>
           </article>
@@ -304,7 +307,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="index.html" class="brand-logo">
+          <a href="index.php?page=home" class="brand-logo">
             <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
             <span>localnest</span>
           </a>
@@ -315,7 +318,7 @@
         <div>
           <h4 class="footer-col-title">Explore</h4>
           <ul class="footer-links">
-            <li><a href="index.html">Home</a></li>
+            <li><a href="index.php?page=home">Home</a></li>
             <li><a href="#featuredSection">Homestays</a></li>
             <li><a href="#featuredSection">Local Tours</a></li>
           </ul>
@@ -324,9 +327,9 @@
         <div>
           <h4 class="footer-col-title">Community &amp; support</h4>
           <ul class="footer-links">
-            <li><a href="register.html">Become a Host/Guide</a></li>
-            <li><a href="profile-settings.html">Help Center</a></li>
-            <li><a href="login.html">Privacy &amp; Terms</a></li>
+            <li><a href="index.php?page=register">Become a Host/Guide</a></li>
+            <li><a href="index.php?page=profile-settings">Help Center</a></li>
+            <li><a href="index.php?page=login">Privacy &amp; Terms</a></li>
           </ul>
         </div>
       </div>

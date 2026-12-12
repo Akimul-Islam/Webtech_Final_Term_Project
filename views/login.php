@@ -9,11 +9,11 @@
 <body class="auth-page" data-page="login">
 
   <header class="auth-header">
-    <a href="index.html" class="brand-logo">
+    <a href="index.php?page=home" class="brand-logo">
       <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
       <span>localnest</span>
     </a>
-    <a href="index.html" class="auth-header-link">Back to Home</a>
+    <a href="index.php?page=home" class="auth-header-link">Back to Home</a>
   </header>
 
   <main class="auth-main">
@@ -26,7 +26,7 @@
       </div>
 
       
-      <form id="loginForm" novalidate>
+      <form id="loginForm" method="POST" action="index.php?page=login" novalidate>
         <div class="form-group">
           <label for="loginEmail" class="form-label">Email Address</label>
           <input
@@ -56,14 +56,14 @@
             <input type="checkbox" id="rememberMe" name="remember" />
             <span>Remember Me</span>
           </label>
-          <a href="profile-settings.html" id="forgotPasswordLink">Forgot Password?</a>
+          <a href="index.php?page=profile-settings" id="forgotPasswordLink">Forgot Password?</a>
         </div>
 
         <button type="submit" class="btn btn-primary btn-block">Log In</button>
       </form>
 
       <p class="auth-footer-text">
-        Don't have an account? <a href="register.html">Register here</a>
+        Don't have an account? <a href="index.php?page=register">Register here</a>
       </p>
     </section>
   </main>

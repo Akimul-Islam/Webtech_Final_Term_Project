@@ -14,19 +14,19 @@
 
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <a href="index.html" class="brand-logo">
+        <a href="index.php?page=home" class="brand-logo">
           <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
           <span>localnest</span>
         </a>
       </div>
 
       <nav class="sidebar-nav" aria-label="Host Sidebar Navigation">
-        <a href="host-dashboard.html" class="sidebar-link active">
+        <a href="index.php?page=host-dashboard" class="sidebar-link active">
           <i class="fa-solid fa-table-cells-large"></i>
           <span>Dashboard</span>
         </a>
 
-        <a href="#seasonalPricingCard" class="sidebar-link">
+        <a href="#myListingsCard" class="sidebar-link">
           <i class="fa-solid fa-house"></i>
           <span>My Listings</span>
         </a>
@@ -41,14 +41,14 @@
           <span>Booking Requests</span>
         </a>
 
-        <a href="profile-settings.html" class="sidebar-link">
+        <a href="index.php?page=profile-settings" class="sidebar-link">
           <i class="fa-solid fa-gear"></i>
           <span>Profile Settings</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="login.html" id="logoutBtn" class="sidebar-link">
+        <a href="index.php?page=logout" id="logoutBtn" class="sidebar-link">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Logout</span>
         </a>
@@ -147,6 +147,150 @@
           </p>
         </section>
 
+        <section id="myListingsCard" class="card" aria-labelledby="myListingsHeading">
+          <div class="section-subrow">
+            <div>
+              <h2 id="myListingsHeading" class="card-title">My Homestay Listings &amp; Place Photos</h2>
+              <p class="card-subtitle">Add a new homestay property, upload place photos for Admin verification, or remove old listings.</p>
+            </div>
+            <span id="hostListingCount" class="card-meta-right">2 listings</span>
+          </div>
+
+          <div class="listing-grid-layout">
+            <form id="addHomestayListingForm" method="POST" action="index.php?page=host-dashboard" enctype="multipart/form-data" novalidate>
+              <input type="hidden" name="form_type" value="add_homestay_listing" />
+
+              <div class="form-group">
+                <label for="homestayTitleInput" class="form-label">Homestay Title</label>
+                <input
+                  type="text"
+                  id="homestayTitleInput"
+                  name="homestay_title"
+                  class="form-control"
+                  placeholder="e.g., Paharpur Heritage Cottage"
+                  required
+                />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="homestayLocationInput" class="form-label">Location</label>
+                  <input
+                    type="text"
+                    id="homestayLocationInput"
+                    name="homestay_location"
+                    class="form-control"
+                    placeholder="e.g., Srimangal, Sylhet"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="homestayBasePriceInput" class="form-label">Base Price / Night (&#2547;)</label>
+                  <input
+                    type="number"
+                    id="homestayBasePriceInput"
+                    name="base_price"
+                    class="form-control"
+                    value="1800"
+                    min="500"
+                    step="100"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-group mb-6">
+                <label class="form-label">Upload Homestay Place Photos (JPG/PNG)</label>
+                <div class="file-input-box">
+                  <label for="homestayPhotosInput" class="file-input-btn">Choose photos</label>
+                  <input
+                    type="file"
+                    id="homestayPhotosInput"
+                    name="homestay_photos[]"
+                    accept="image/jpeg,image/png"
+                    multiple
+                    class="is-hidden"
+                  />
+                  <span id="homestayPhotosFileName" class="file-input-name">No photos chosen</span>
+                </div>
+              </div>
+              <span class="form-hint mb-14">Upload clear photos of bedrooms, exterior, and surroundings (max 5 MB per photo).</span>
+
+              <div class="form-group">
+                <label for="homestayDescInput" class="form-label">Property Description</label>
+                <textarea
+                  id="homestayDescInput"
+                  name="homestay_description"
+                  class="form-control"
+                  placeholder="Describe rooms, amenities, and nearby local attractions..."
+                  required
+                ></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Submit Listing &amp; Photos</button>
+              <span id="homestayListingFeedback" class="form-hint mt-8">New listings are sent to the Admin for photo verification before publishing.</span>
+            </form>
+
+            <div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Homestay &amp; Location</th>
+                      <th>Base Rate</th>
+                      <th>Photos</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hostListingsTableBody">
+                    <tr>
+                      <td>
+                        <span class="cell-primary">Srimangal Green Homestay</span>
+                        <span class="cell-secondary">Srimangal, Sylhet</span>
+                      </td>
+                      <td>
+                        <span class="cell-primary">&#2547;1,500</span>
+                        <span class="cell-secondary">/ night</span>
+                      </td>
+                      <td>
+                        <span class="cell-secondary">6 photos &middot; JPG</span>
+                      </td>
+                      <td>
+                        <span class="badge badge-approved">Approved</span>
+                      </td>
+                      <td>
+                        <button type="button" class="btn btn-reject btn-delete-listing">Delete</button>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td>
+                        <span class="cell-primary">Cox's Bazar Sea Breeze Villa</span>
+                        <span class="cell-secondary">Inani Beach, Cox's Bazar</span>
+                      </td>
+                      <td>
+                        <span class="cell-primary">&#2547;2,500</span>
+                        <span class="cell-secondary">/ night</span>
+                      </td>
+                      <td>
+                        <span class="cell-secondary">4 photos &middot; JPG</span>
+                      </td>
+                      <td>
+                        <span class="badge badge-pending">Pending</span>
+                      </td>
+                      <td>
+                        <button type="button" class="btn btn-reject btn-delete-listing">Delete</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <div class="grid-2-col">
 
           <section id="seasonalPricingCard" class="card" aria-labelledby="seasonalPricingHeading">
@@ -157,10 +301,11 @@
               </div>
             </div>
 
-            <form id="seasonalPricingForm" novalidate>
+            <form id="seasonalPricingForm" method="POST" action="index.php?page=host-dashboard" novalidate>
+              <input type="hidden" name="form_type" value="seasonal_pricing" />
               <div class="form-group">
                 <label for="seasonalListingSelect" class="form-label">Select Homestay Listing</label>
-                <select id="seasonalListingSelect" class="form-control">
+                <select id="seasonalListingSelect" name="homestay_listing" class="form-control">
                   <option value="Srimangal Green Homestay">Srimangal Green Homestay</option>
                   <option value="Cox's Bazar Sea Breeze Villa">Cox's Bazar Sea Breeze Villa</option>
                 </select>
@@ -169,7 +314,7 @@
               <div class="form-row-2">
                 <div class="form-group mb-4">
                   <label for="seasonTypeSelect" class="form-label">Season/Day Type</label>
-                  <select id="seasonTypeSelect" class="form-control">
+                  <select id="seasonTypeSelect" name="season_type" class="form-control">
                     <option value="Weekend">Weekend</option>
                     <option value="Holiday">Holiday</option>
                     <option value="Custom Dates">Custom Dates</option>
@@ -181,6 +326,7 @@
                   <input
                     type="number"
                     id="seasonalPriceInput"
+                    name="price_per_night"
                     class="form-control"
                     value="1800.00"
                     min="500"
@@ -199,6 +345,7 @@
                   <input
                     type="text"
                     id="seasonStartDate"
+                    name="start_date"
                     class="form-control"
                     value="12/01/2026"
                     placeholder="MM/DD/YYYY"
@@ -211,6 +358,7 @@
                   <input
                     type="text"
                     id="seasonEndDate"
+                    name="end_date"
                     class="form-control"
                     value="12/20/2026"
                     placeholder="MM/DD/YYYY"
@@ -242,9 +390,12 @@
                     <div class="cell-primary rule-name">Weekend</div>
                     <div class="cell-secondary">Oct 1 &ndash; Nov 30, 2026 &middot; Sat &amp; Sun</div>
                   </div>
-                  <div class="text-right">
-                    <div class="cell-primary rule-price">&#2547;1,800</div>
-                    <div class="cell-secondary">/ night</div>
+                  <div class="rule-right-group">
+                    <div class="text-right">
+                      <div class="cell-primary rule-price">&#2547;1,800</div>
+                      <div class="cell-secondary">/ night</div>
+                    </div>
+                    <button type="button" class="btn btn-reject btn-delete-rule">Delete</button>
                   </div>
                 </div>
 
@@ -253,9 +404,12 @@
                     <div class="cell-primary rule-name">Holiday</div>
                     <div class="cell-secondary">Dec 24 &ndash; Dec 31, 2026 &middot; Every night</div>
                   </div>
-                  <div class="text-right">
-                    <div class="cell-primary rule-price">&#2547;2,200</div>
-                    <div class="cell-secondary">/ night</div>
+                  <div class="rule-right-group">
+                    <div class="text-right">
+                      <div class="cell-primary rule-price">&#2547;2,200</div>
+                      <div class="cell-secondary">/ night</div>
+                    </div>
+                    <button type="button" class="btn btn-reject btn-delete-rule">Delete</button>
                   </div>
                 </div>
               </div>

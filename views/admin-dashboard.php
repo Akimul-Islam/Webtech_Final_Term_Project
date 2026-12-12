@@ -15,14 +15,14 @@
 
     <aside class="sidebar sidebar-dark">
       <div class="sidebar-brand">
-        <a href="index.html" class="brand-logo brand-logo-light">
+        <a href="index.php?page=home" class="brand-logo brand-logo-light">
           <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
           <span>localnest</span>
         </a>
       </div>
 
       <nav class="sidebar-nav" aria-label="Admin Sidebar Navigation">
-        <a href="admin-dashboard.html" class="sidebar-link active">
+        <a href="index.php?page=admin-dashboard" class="sidebar-link active">
           <i class="fa-solid fa-table-cells-large"></i>
           <span>Dashboard</span>
         </a>
@@ -42,14 +42,14 @@
           <span>Commission Settings</span>
         </a>
 
-        <a href="profile-settings.html" class="sidebar-link">
+        <a href="index.php?page=profile-settings" class="sidebar-link">
           <i class="fa-regular fa-user"></i>
           <span>Profile Settings</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="login.html" id="logoutBtn" class="sidebar-link">
+        <a href="index.php?page=logout" id="logoutBtn" class="sidebar-link">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Logout</span>
         </a>
@@ -88,7 +88,8 @@
             </div>
           </div>
 
-          <form id="commissionForm" class="commission-grid" novalidate>
+          <form id="commissionForm" method="POST" action="index.php?page=admin-dashboard" class="commission-grid" novalidate>
+            <input type="hidden" name="form_type" value="update_commission" />
 
             <div>
               <label for="commissionRateInput" class="form-label">
@@ -99,6 +100,7 @@
                 <input
                   type="number"
                   id="commissionRateInput"
+                  name="commission_rate"
                   class="form-control"
                   value="10"
                   min="0"
@@ -199,6 +201,10 @@
                       <button type="button" class="btn btn-reject btn-verify-reject">
                         Reject
                       </button>
+
+                      <button type="button" class="btn btn-delete-neutral btn-verify-delete">
+                        Delete
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -238,6 +244,10 @@
                       <button type="button" class="btn btn-reject btn-verify-reject">
                         Reject
                       </button>
+
+                      <button type="button" class="btn btn-delete-neutral btn-verify-delete">
+                        Delete
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -276,6 +286,10 @@
 
                       <button type="button" class="btn btn-reject btn-verify-reject">
                         Reject
+                      </button>
+
+                      <button type="button" class="btn btn-delete-neutral btn-verify-delete">
+                        Delete
                       </button>
                     </div>
                   </td>
@@ -321,6 +335,7 @@
                       <th>Booking ID</th>
                       <th>Involved Parties</th>
                       <th>Complaint Reason</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
 
@@ -340,6 +355,10 @@
                       </td>
 
                       <td>Airport pickup not provided</td>
+
+                      <td>
+                        <button type="button" class="btn btn-reject btn-delete-dispute">Delete</button>
+                      </td>
                     </tr>
 
                     <tr class="row-clickable" data-dispute-id="DSP-1041">
@@ -356,6 +375,10 @@
                       </td>
 
                       <td>Tour itinerary changed</td>
+
+                      <td>
+                        <button type="button" class="btn btn-reject btn-delete-dispute">Delete</button>
+                      </td>
                     </tr>
 
                     <tr class="row-clickable" data-dispute-id="DSP-1039">
@@ -372,6 +395,10 @@
                       </td>
 
                       <td>Cancellation fee questioned</td>
+
+                      <td>
+                        <button type="button" class="btn btn-reject btn-delete-dispute">Delete</button>
+                      </td>
                     </tr>
 
                   </tbody>

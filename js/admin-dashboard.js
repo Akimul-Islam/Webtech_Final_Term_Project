@@ -32,12 +32,23 @@ if (commissionForm) {
   });
 }
 
+const verificationsTableBody = document.getElementById('verificationsTableBody');
+const pendingVerificationsCount = document.getElementById('pendingVerificationsCount');
+
+function updatePendingVerificationsCounter() {
+  if (!verificationsTableBody || !pendingVerificationsCount) return;
+  const pendingCount = verificationsTableBody.querySelectorAll('.badge-pending').length;
+  pendingVerificationsCount.textContent =
+    pendingCount + (pendingCount === 1 ? ' pending submission' : ' pending submissions');
+}
+
 const approveButtons = document.querySelectorAll('.btn-verify-approve');
 for (let i = 0; i < approveButtons.length; i++) {
   approveButtons[i].addEventListener('click', function () {
     const row = approveButtons[i].closest('tr');
     row.querySelector('.verification-status-cell').innerHTML =
       '<span class="badge badge-approved">Approved</span>';
+    updatePendingVerificationsCounter();
   });
 }
 
@@ -47,6 +58,39 @@ for (let i = 0; i < rejectButtons.length; i++) {
     const row = rejectButtons[i].closest('tr');
     row.querySelector('.verification-status-cell').innerHTML =
       '<span class="badge badge-rejected">Rejected</span>';
+    updatePendingVerificationsCounter();
+  });
+}
+
+const deleteVerificationButtons = document.querySelectorAll('.btn-verify-delete');
+for (let i = 0; i < deleteVerificationButtons.length; i++) {
+  deleteVerificationButtons[i].addEventListener('click', function () {
+    const row = deleteVerificationButtons[i].closest('tr');
+    if (row) {
+      row.remove();
+      updatePendingVerificationsCounter();
+    }
+  });
+}
+
+const disputesTableBody = document.getElementById('disputesTableBody');
+const activeDisputesCounter = document.getElementById('activeDisputesCounter');
+const deleteDisputeButtons = document.querySelectorAll('.btn-delete-dispute');
+
+function updateActiveDisputesCounter() {
+  if (!disputesTableBody || !activeDisputesCounter) return;
+  const count = disputesTableBody.querySelectorAll('tr').length;
+  activeDisputesCounter.textContent =
+    count + (count === 1 ? ' active dispute' : ' active disputes');
+}
+
+for (let i = 0; i < deleteDisputeButtons.length; i++) {
+  deleteDisputeButtons[i].addEventListener('click', function () {
+    const row = deleteDisputeButtons[i].closest('tr');
+    if (row) {
+      row.remove();
+      updateActiveDisputesCounter();
+    }
   });
 }
 

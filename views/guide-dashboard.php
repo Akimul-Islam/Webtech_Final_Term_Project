@@ -12,14 +12,14 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <a href="index.html" class="brand-logo">
+        <a href="index.php?page=home" class="brand-logo">
           <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
           <span>localnest</span>
         </a>
       </div>
 
       <nav class="sidebar-nav" aria-label="Guide Sidebar Navigation">
-        <a href="guide-dashboard.html" class="sidebar-link active">
+        <a href="index.php?page=guide-dashboard" class="sidebar-link active">
           <i class="fa-solid fa-table-cells-large"></i>
           <span>Dashboard</span>
         </a>
@@ -39,14 +39,14 @@
           <span>Portfolio &amp; Verification</span>
         </a>
 
-        <a href="profile-settings.html" class="sidebar-link">
+        <a href="index.php?page=profile-settings" class="sidebar-link">
           <i class="fa-solid fa-gear"></i>
           <span>Profile Settings</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="login.html" id="logoutBtn" class="sidebar-link">
+        <a href="index.php?page=logout" id="logoutBtn" class="sidebar-link">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Logout</span>
         </a>
@@ -171,13 +171,16 @@
               </span>
             </div>
 
-            <form id="submitTourBidForm" class="bid-form-grid" novalidate>
+            <form id="submitTourBidForm" method="POST" action="index.php?page=guide-dashboard" class="bid-form-grid" novalidate>
+              <input type="hidden" name="form_type" value="submit_bid" />
+              <input type="hidden" id="selectedTourRequestInput" name="selected_tour_request" value="Tasnim Zara" />
               <div>
                 <div class="form-group mb-6">
                   <label for="bidProposedPrice" class="form-label">Proposed Price (&#2547;)</label>
                   <input
                     type="number"
                     id="bidProposedPrice"
+                    name="proposed_price"
                     class="form-control"
                     value="1800.00"
                     min="500"
@@ -193,11 +196,55 @@
 
               <div>
                 <label for="bidProposedItinerary" class="form-label">Proposed Itinerary &amp; Activity Details</label>
-                <textarea id="bidProposedItinerary" class="form-control bid-itinerary-textarea" required>8:00 AM hotel pickup in Srimangal. Guided Lawachara National Park trail walk, a visit to Madhabpur Lake &amp; Finlay Tea Estate, and traditional lunch at a local restaurant. Return by 3:00 PM.
+                <textarea id="bidProposedItinerary" name="proposed_itinerary" class="form-control bid-itinerary-textarea" required>8:00 AM hotel pickup in Srimangal. Guided Lawachara National Park trail walk, a visit to Madhabpur Lake &amp; Finlay Tea Estate, and traditional lunch at a local restaurant. Return by 3:00 PM.
 
 Includes private Chander Gari transport, guiding, and entry fees for 4 travelers. Lunch is paid separately.</textarea>
               </div>
             </form>
+          </div>
+
+          <div class="bids-divider">
+            <div class="bids-subhead-row">
+              <h3 class="bid-summary-title">My Submitted Bids</h3>
+              <span id="submittedBidsCount" class="card-meta-right">2 active bids</span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Traveler &amp; Destination</th>
+                    <th>Offered Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="submittedBidsTableBody">
+                  <tr>
+                    <td>
+                      <span class="cell-primary">Mahmudul Hasan</span>
+                      <span class="cell-secondary">Bandarban, Chattogram &middot; Nov 5, 2026</span>
+                    </td>
+                    <td class="fw-bold">&#2547;2,400.00</td>
+                    <td><span class="badge badge-pending">Pending</span></td>
+                    <td>
+                      <button type="button" class="btn btn-reject btn-delete-bid">Withdraw Bid</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="cell-primary">Rafiqul Islam</span>
+                      <span class="cell-secondary">Ratargul, Sylhet &middot; Nov 8, 2026</span>
+                    </td>
+                    <td class="fw-bold">&#2547;1,600.00</td>
+                    <td><span class="badge badge-pending">Pending</span></td>
+                    <td>
+                      <button type="button" class="btn btn-reject btn-delete-bid">Withdraw Bid</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -235,6 +282,7 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
                           <option value="Completed">Completed</option>
                         </select>
                         <button type="button" class="btn btn-update btn-save-tour-status">Update</button>
+                        <button type="button" class="btn btn-reject btn-delete-tour">Delete</button>
                       </div>
                     </td>
                   </tr>
@@ -250,6 +298,7 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
                           <option value="Completed">Completed</option>
                         </select>
                         <button type="button" class="btn btn-update btn-save-tour-status">Update</button>
+                        <button type="button" class="btn btn-reject btn-delete-tour">Delete</button>
                       </div>
                     </td>
                   </tr>
@@ -265,6 +314,7 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
                           <option value="Completed" selected>Completed</option>
                         </select>
                         <button type="button" class="btn btn-update btn-save-tour-status">Update</button>
+                        <button type="button" class="btn btn-reject btn-delete-tour">Delete</button>
                       </div>
                     </td>
                   </tr>
@@ -293,10 +343,11 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
               </span>
             </div>
 
-            <form id="guidePortfolioForm" novalidate>
+            <form id="guidePortfolioForm" method="POST" action="index.php?page=guide-dashboard" enctype="multipart/form-data" novalidate>
+              <input type="hidden" name="form_type" value="guide_portfolio" />
               <div class="form-group">
                 <label for="guideExperienceInput" class="form-label">Previous Guiding Experience</label>
-                <textarea id="guideExperienceInput" class="form-control guide-experience-textarea" required>Local guide in Sylhet &amp; Chattogram Hill Tracts since 2019. I lead rainforest walks, tea estate tours, and heritage food trails across Bangladesh, guiding in Bangla and English.</textarea>
+                <textarea id="guideExperienceInput" name="guiding_experience" class="form-control guide-experience-textarea" required>Local guide in Sylhet &amp; Chattogram Hill Tracts since 2019. I lead rainforest walks, tea estate tours, and heritage food trails across Bangladesh, guiding in Bangla and English.</textarea>
               </div>
 
               <div class="form-group">
@@ -306,6 +357,7 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
                   <input
                     type="file"
                     id="tourPhotosInput"
+                    name="tour_photos[]"
                     accept="image/jpeg,image/png"
                     multiple
                     class="is-hidden"
@@ -321,6 +373,7 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
                   <input
                     type="file"
                     id="tourismCertInput"
+                    name="tourism_certificate"
                     accept=".pdf,image/jpeg,image/png"
                     class="is-hidden"
                   />

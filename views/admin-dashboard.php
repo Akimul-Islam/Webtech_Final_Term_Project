@@ -201,6 +201,10 @@
                       <button type="button" class="btn btn-reject btn-verify-reject">
                         Reject
                       </button>
+
+                      <button type="button" class="btn btn-delete-neutral btn-verify-delete">
+                        Delete
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -240,6 +244,10 @@
                       <button type="button" class="btn btn-reject btn-verify-reject">
                         Reject
                       </button>
+
+                      <button type="button" class="btn btn-delete-neutral btn-verify-delete">
+                        Delete
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -278,6 +286,10 @@
 
                       <button type="button" class="btn btn-reject btn-verify-reject">
                         Reject
+                      </button>
+
+                      <button type="button" class="btn btn-delete-neutral btn-verify-delete">
+                        Delete
                       </button>
                     </div>
                   </td>
@@ -323,6 +335,7 @@
                       <th>Booking ID</th>
                       <th>Involved Parties</th>
                       <th>Complaint Reason</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
 
@@ -342,6 +355,10 @@
                       </td>
 
                       <td>Airport pickup not provided</td>
+
+                      <td>
+                        <button type="button" class="btn btn-reject btn-delete-dispute">Delete</button>
+                      </td>
                     </tr>
 
                     <tr class="row-clickable" data-dispute-id="DSP-1041">
@@ -358,6 +375,10 @@
                       </td>
 
                       <td>Tour itinerary changed</td>
+
+                      <td>
+                        <button type="button" class="btn btn-reject btn-delete-dispute">Delete</button>
+                      </td>
                     </tr>
 
                     <tr class="row-clickable" data-dispute-id="DSP-1039">
@@ -374,6 +395,10 @@
                       </td>
 
                       <td>Cancellation fee questioned</td>
+
+                      <td>
+                        <button type="button" class="btn btn-reject btn-delete-dispute">Delete</button>
+                      </td>
                     </tr>
 
                   </tbody>

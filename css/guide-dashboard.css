@@ -14,6 +14,12 @@
   --success-bg: #ecfdf5;
   --success-border: #a7f3d0;
   --success-text: #15803d;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-text: #b45309;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-text: #dc2626;
   --sidebar-width: 240px;
   --topbar-height: 68px;
   --radius-sm: 6px;
@@ -505,6 +511,45 @@ textarea.form-control {
 
 .guide-experience-textarea {
   min-height: 82px;
+}
+
+.badge-pending {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
+}
+
+.btn-reject {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+}
+
+.bids-divider {
+  border-top: 1px solid var(--border-color);
+  padding-top: 18px;
+  margin-top: 20px;
+}
+
+.bids-subhead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.cell-primary {
+  font-weight: 700;
+  display: block;
+}
+
+.cell-secondary {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 2px;
 }
 
 @media (max-width: 1024px) {

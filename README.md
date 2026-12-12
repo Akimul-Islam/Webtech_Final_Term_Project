@@ -110,7 +110,7 @@ class LoginController
 ?>
 ```
 
-> **Tip for pages with 2 forms (`profile-settings.php`, `traveler-dashboard.php`, `guide-dashboard.php`):**  
+> **Tip for pages with 2 forms (`profile-settings.php`, `traveler-dashboard.php`, `host-dashboard.php`, `guide-dashboard.php`):**  
 > Every form on those pages already has `<input type="hidden" name="form_type" value="...">`. Check `$_POST['form_type']` inside your controller to run the right validation block!
 
 ### Step B: Connect the Controller in `index.php`
@@ -240,7 +240,23 @@ All `<form>` tags and input `name="..."` attributes are already added inside `vi
 
 ---
 
-### Form 8: Dynamic Seasonal Pricing — `views/host-dashboard.php` (`#seasonalPricingForm`)
+### Form 8: Add Homestay Listing & Upload Place Photos — `views/host-dashboard.php` (`#addHomestayListingForm`)
+* **Controller:** `controllers/HostController.php`
+* **Method / Action / Enctype:** `POST` → `index.php?page=host-dashboard` (`enctype="multipart/form-data"`)
+* **Trigger check:** `($_POST['form_type'] ?? '') === 'add_homestay_listing'`
+* **Inputs & Validation Rules:**
+  1. `$_POST['homestay_title']`: required, `trim()`, length between `3` and `120` characters.
+  2. `$_POST['homestay_location']`: required, `trim()`, length between `3` and `120` characters.
+  3. `$_POST['base_price']`: required, numeric (`is_numeric()`), between `500` and `50000` (`৳`).
+  4. `$_FILES['homestay_photos']` (multiple files via `name="homestay_photos[]"`): required (at least 1 photo uploaded); for every uploaded photo:
+     - Check `error === UPLOAD_ERR_OK`.
+     - Max `5 * 1024 * 1024` (5 MB per file).
+     - Allowed real MIME types (`finfo_file()` / `mime_content_type()`): `image/jpeg`, `image/png`.
+  5. `$_POST['homestay_description']`: required, `trim()`, length between `20` and `1500` characters.
+
+---
+
+### Form 9: Dynamic Seasonal Pricing — `views/host-dashboard.php` (`#seasonalPricingForm`)
 * **Controller:** `controllers/HostController.php`
 * **Method / Action:** `POST` → `index.php?page=host-dashboard`
 * **Trigger check:** `($_POST['form_type'] ?? '') === 'seasonal_pricing'`
@@ -253,7 +269,7 @@ All `<form>` tags and input `name="..."` attributes are already added inside `vi
 
 ---
 
-### Form 9: Custom Tour Bidding — `views/guide-dashboard.php` (`#submitTourBidForm`)
+### Form 10: Custom Tour Bidding — `views/guide-dashboard.php` (`#submitTourBidForm`)
 * **Controller:** `controllers/GuideController.php`
 * **Method / Action:** `POST` → `index.php?page=guide-dashboard`
 * **Trigger check:** `($_POST['form_type'] ?? '') === 'submit_bid'`
@@ -264,7 +280,7 @@ All `<form>` tags and input `name="..."` attributes are already added inside `vi
 
 ---
 
-### Form 10: Guide Portfolio & Verification — `views/guide-dashboard.php` (`#guidePortfolioForm`)
+### Form 11: Guide Portfolio & Verification — `views/guide-dashboard.php` (`#guidePortfolioForm`)
 * **Controller:** `controllers/GuideController.php`
 * **Method / Action / Enctype:** `POST` → `index.php?page=guide-dashboard` (`enctype="multipart/form-data"`)
 * **Trigger check:** `($_POST['form_type'] ?? '') === 'guide_portfolio'`
@@ -281,7 +297,7 @@ All `<form>` tags and input `name="..."` attributes are already added inside `vi
 
 ---
 
-### Form 11: Platform Commission Management — `views/admin-dashboard.php` (`#commissionForm`)
+### Form 12: Platform Commission Management — `views/admin-dashboard.php` (`#commissionForm`)
 * **Controller:** `controllers/AdminController.php`
 * **Method / Action:** `POST` → `index.php?page=admin-dashboard`
 * **Trigger check:** `($_POST['form_type'] ?? '') === 'update_commission'`
@@ -290,12 +306,18 @@ All `<form>` tags and input `name="..."` attributes are already added inside `vi
 
 ---
 
-### Dashboard Action Buttons (Wrap in Mini `<form method="POST">` When Wiring Backend)
-These dashboard controls are currently interactive `<button>` / `<select>` elements handled by JS. When you implement their PHP controllers, wrap each action in a small `<form method="POST">` with a hidden ID and validate its whitelist values in PHP:
-1. **Host Booking Requests & Instant Booking (`views/host-dashboard.php`):** validate `booking_id` (int `> 0`), `action` in `['accept', 'reject']`, and `booking_mode` in `['instant', 'manual']`.
-2. **Guide Tour Progress Tracker (`views/guide-dashboard.php`):** validate `progress_id` (int `> 0`) and `status` in `['Scheduled', 'In Progress', 'Completed']`.
-3. **Admin User & Listing Verification (`views/admin-dashboard.php`):** validate `submission_id` (int `> 0`), `submission_type` in `['host_listing', 'guide_certificate', 'tour_package']`, and `action` in `['approve', 'reject']`.
-4. **Admin Booking Dispute Management (`views/admin-dashboard.php`):** validate `dispute_id` (non-empty) and `resolution` in `['refund_traveler', 'payout_host']`.
+### Dashboard Update & Delete Action Buttons (Wrap in Mini `<form method="POST">` When Wiring Backend)
+These dashboard update and CRUD delete buttons are currently interactive `<button>` / `<select>` controls handled by JS. When you implement their PHP controllers, wrap each action in a small `<form method="POST">` with a hidden record ID and validate its whitelist values in PHP:
+1. **Traveler Itinerary Delete (`views/traveler-dashboard.php`):** validate `itinerary_item_id` (int `> 0`) and `action === 'delete_itinerary_item'`.
+2. **Host Listings, Seasonal Rules, Booking Requests & Instant Booking (`views/host-dashboard.php`):**
+   - Booking requests & mode: validate `booking_id` (int `> 0`), `action` in `['accept', 'reject']`, and `booking_mode` in `['instant', 'manual']`.
+   - CRUD Delete buttons: validate `listing_id` (int `> 0`) for `action === 'delete_listing'`, and `rule_id` (int `> 0`) for `action === 'delete_seasonal_rule'`.
+3. **Guide Submitted Bids & Tour Progress Tracker (`views/guide-dashboard.php`):**
+   - Tour progress update: validate `progress_id` (int `> 0`) and `status` in `['Scheduled', 'In Progress', 'Completed']`.
+   - CRUD Delete buttons: validate `bid_id` (int `> 0`) for `action === 'withdraw_bid'`, and `progress_id` (int `> 0`) for `action === 'delete_tour_progress'`.
+4. **Admin Verification & Dispute Management (`views/admin-dashboard.php`):**
+   - Verification actions: validate `submission_id` (int `> 0`), `submission_type` in `['host_listing', 'guide_certificate', 'tour_package']`, and `action` in `['approve', 'reject', 'delete']`.
+   - Dispute actions: validate `dispute_id` (non-empty) and `resolution` in `['refund_traveler', 'payout_host', 'delete_dispute']`.
 
 ---
 
@@ -307,9 +329,9 @@ Once all PHP form validations are complete and tested, add the database layer:
 2. **Database Schema (`sql/localnest.sql` or phpMyAdmin)** — Create tables matching the ER Diagram: `USER`, `HOMESTAY`, `SEASONAL_PRICE`, `TOUR_PACKAGE`, `GUIDE_PORTFOLIO`, `BOOKING`, `MESSAGE`, `ITINERARY`, `ITINERARY_ITEM`, `TOUR_REQUEST_BID`, `TOUR_PROGRESS`, `COMPLAINT`, `COMMISSION`, and `EARNING_RECORD`.
 3. **Model Classes inside `models/`** (only SQL queries, using prepared statements):
    - `models/UserModel.php` — `findByEmail()`, `createUser()`, `updateProfile()`, `updatePassword()`
-   - `models/HomestayModel.php` — `getApprovedListings()`, `addSeasonalPrice()`, `updateBookingMode()`
-   - `models/TourModel.php` — `getApprovedTours()`, `submitTourBid()`, `updateTourProgress()`, `saveGuidePortfolio()`
-   - `models/BookingModel.php` — `saveItinerary()`, `saveNegotiationMessage()`, `updateBookingStatus()`, `getHostEarningsSummary()`
-   - `models/AdminModel.php` — `updateCommissionRate()`, `updateVerificationStatus()`, `resolveDispute()`
-4. **`uploads/` Folders** — Create `uploads/profiles/`, `uploads/tours/`, and `uploads/certificates/` for `move_uploaded_file()` in `ProfileController` and `GuideController` (and ignore uploaded user files in `.gitignore` if needed).
+   - `models/HomestayModel.php` — `getApprovedListings()`, `createListing()`, `deleteListing()`, `addSeasonalPrice()`, `deleteSeasonalPrice()`, `updateBookingMode()`
+   - `models/TourModel.php` — `getApprovedTours()`, `submitTourBid()`, `withdrawTourBid()`, `updateTourProgress()`, `deleteTourProgress()`, `saveGuidePortfolio()`
+   - `models/BookingModel.php` — `saveItinerary()`, `deleteItineraryItem()`, `saveNegotiationMessage()`, `updateBookingStatus()`, `getHostEarningsSummary()`
+   - `models/AdminModel.php` — `updateCommissionRate()`, `updateVerificationStatus()`, `deleteVerification()`, `resolveDispute()`, `deleteDispute()`
+4. **`uploads/` Folders** — Create `uploads/profiles/`, `uploads/homestays/`, `uploads/tours/`, and `uploads/certificates/` for `move_uploaded_file()` in `ProfileController`, `HostController`, and `GuideController` (and ignore uploaded user files in `.gitignore` if needed).
 5. **Role-Based Access Control (RBAC)** — At the top of `TravelerController`, `HostController`, `GuideController`, `AdminController`, and `ProfileController`, check `$_SESSION['user_id']` and `$_SESSION['role']` before rendering any dashboard.

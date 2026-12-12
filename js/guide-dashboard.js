@@ -1,10 +1,32 @@
-
 const requestRows = document.querySelectorAll('#tourBidRequestsBody tr');
 const bidTargetSummary = document.getElementById('bidTargetSummary');
 const bidProposedPrice = document.getElementById('bidProposedPrice');
 const bidProposedItinerary = document.getElementById('bidProposedItinerary');
 const selectedTourRequestInput = document.getElementById('selectedTourRequestInput');
 const submitTourBidForm = document.getElementById('submitTourBidForm');
+const submittedBidsTableBody = document.getElementById('submittedBidsTableBody');
+const submittedBidsCount = document.getElementById('submittedBidsCount');
+
+function updateSubmittedBidsCounter() {
+  if (!submittedBidsTableBody || !submittedBidsCount) return;
+  const count = submittedBidsTableBody.querySelectorAll('tr').length;
+  submittedBidsCount.textContent = count + (count === 1 ? ' active bid' : ' active bids');
+}
+
+function attachDeleteBidEvent(button) {
+  button.addEventListener('click', function () {
+    const row = button.closest('tr');
+    if (row) {
+      row.remove();
+      updateSubmittedBidsCounter();
+    }
+  });
+}
+
+const deleteBidButtons = document.querySelectorAll('.btn-delete-bid');
+for (let i = 0; i < deleteBidButtons.length; i++) {
+  attachDeleteBidEvent(deleteBidButtons[i]);
+}
 
 for (let i = 0; i < requestRows.length; i++) {
   requestRows[i].addEventListener('click', function () {
@@ -35,18 +57,45 @@ if (submitTourBidForm) {
   submitTourBidForm.addEventListener('submit', function (event) {
     event.preventDefault();
 
-    if (bidProposedPrice.value.trim() === '' || bidProposedItinerary.value.trim() === '') {
+    const priceValue = bidProposedPrice.value.trim();
+    const itineraryValue = bidProposedItinerary.value.trim();
+
+    if (priceValue === '' || itineraryValue === '') {
       alert('Please enter a proposed price and itinerary details.');
       return;
     }
 
+    const selectedRow = document.querySelector('#tourBidRequestsBody tr.row-selected');
+    const traveler = selectedRow ? selectedRow.getAttribute('data-traveler') : 'Traveler';
+    const destination = selectedRow ? selectedRow.getAttribute('data-destination') : 'Bangladesh';
+    const date = selectedRow ? selectedRow.getAttribute('data-date') : 'Upcoming';
+    const formattedPrice = (parseFloat(priceValue) || 0).toFixed(2);
+
+    if (submittedBidsTableBody) {
+      const newBidRow = document.createElement('tr');
+      newBidRow.innerHTML =
+        '<td>' +
+        '  <span class="cell-primary">' + traveler + '</span>' +
+        '  <span class="cell-secondary">' + destination + ' &middot; ' + date + '</span>' +
+        '</td>' +
+        '<td class="fw-bold">৳' + formattedPrice + '</td>' +
+        '<td><span class="badge badge-pending">Pending</span></td>' +
+        '<td>' +
+        '  <button type="button" class="btn btn-reject btn-delete-bid">Withdraw Bid</button>' +
+        '</td>';
+
+      submittedBidsTableBody.appendChild(newBidRow);
+      attachDeleteBidEvent(newBidRow.querySelector('.btn-delete-bid'));
+      updateSubmittedBidsCounter();
+    }
+
     bidTargetSummary.textContent =
-      'Bid of ৳' + bidProposedPrice.value + ' sent! (Ready for PHP database save)';
+      'Bid of ৳' + formattedPrice + ' sent to ' + traveler + '!';
   });
 }
 
-const updateStatusButtons = document.querySelectorAll('.btn-save-tour-status');
 const tourProgressFeedback = document.getElementById('tourProgressFeedback');
+const updateStatusButtons = document.querySelectorAll('.btn-save-tour-status');
 
 for (let i = 0; i < updateStatusButtons.length; i++) {
   updateStatusButtons[i].addEventListener('click', function () {
@@ -56,6 +105,43 @@ for (let i = 0; i < updateStatusButtons.length; i++) {
 
     tourProgressFeedback.textContent =
       'Saved: "' + tourTitle + '" status updated to ' + selectedStatus + '.';
+  });
+}
+
+const deleteTourButtons = document.querySelectorAll('.btn-delete-tour');
+for (let i = 0; i < deleteTourButtons.length; i++) {
+  deleteTourButtons[i].addEventListener('click', function () {
+    const row = deleteTourButtons[i].closest('tr');
+    if (row) {
+      const tourTitle = row.cells[0].textContent;
+      row.remove();
+      tourProgressFeedback.textContent =
+        'Deleted tour entry: "' + tourTitle + '".';
+    }
+  });
+}
+
+const tourPhotosInput = document.getElementById('tourPhotosInput');
+const tourPhotosFileName = document.getElementById('tourPhotosFileName');
+const tourismCertInput = document.getElementById('tourismCertInput');
+const tourismCertFileName = document.getElementById('tourismCertFileName');
+
+if (tourPhotosInput) {
+  tourPhotosInput.addEventListener('change', function () {
+    const count = tourPhotosInput.files.length;
+    if (count === 1) {
+      tourPhotosFileName.textContent = tourPhotosInput.files[0].name;
+    } else if (count > 1) {
+      tourPhotosFileName.textContent = count + ' files selected';
+    }
+  });
+}
+
+if (tourismCertInput) {
+  tourismCertInput.addEventListener('change', function () {
+    if (tourismCertInput.files.length > 0) {
+      tourismCertFileName.textContent = tourismCertInput.files[0].name;
+    }
   });
 }
 

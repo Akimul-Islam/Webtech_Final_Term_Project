@@ -297,6 +297,20 @@ button, input {
   font-size: 0.8125rem;
 }
 
+.btn-delete-neutral {
+  background-color: #ffffff;
+  color: var(--text-secondary);
+  border-color: var(--border-color);
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+}
+
+.btn-delete-neutral:hover {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
 .btn-block {
   width: 100%;
 }

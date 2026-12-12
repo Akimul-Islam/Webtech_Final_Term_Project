@@ -202,6 +202,50 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
               </div>
             </form>
           </div>
+
+          <div class="bids-divider">
+            <div class="bids-subhead-row">
+              <h3 class="bid-summary-title">My Submitted Bids</h3>
+              <span id="submittedBidsCount" class="card-meta-right">2 active bids</span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Traveler &amp; Destination</th>
+                    <th>Offered Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="submittedBidsTableBody">
+                  <tr>
+                    <td>
+                      <span class="cell-primary">Mahmudul Hasan</span>
+                      <span class="cell-secondary">Bandarban, Chattogram &middot; Nov 5, 2026</span>
+                    </td>
+                    <td class="fw-bold">&#2547;2,400.00</td>
+                    <td><span class="badge badge-pending">Pending</span></td>
+                    <td>
+                      <button type="button" class="btn btn-reject btn-delete-bid">Withdraw Bid</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="cell-primary">Rafiqul Islam</span>
+                      <span class="cell-secondary">Ratargul, Sylhet &middot; Nov 8, 2026</span>
+                    </td>
+                    <td class="fw-bold">&#2547;1,600.00</td>
+                    <td><span class="badge badge-pending">Pending</span></td>
+                    <td>
+                      <button type="button" class="btn btn-reject btn-delete-bid">Withdraw Bid</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <div class="grid-2-col">
@@ -238,6 +282,7 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
                           <option value="Completed">Completed</option>
                         </select>
                         <button type="button" class="btn btn-update btn-save-tour-status">Update</button>
+                        <button type="button" class="btn btn-reject btn-delete-tour">Delete</button>
                       </div>
                     </td>
                   </tr>
@@ -253,6 +298,7 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
                           <option value="Completed">Completed</option>
                         </select>
                         <button type="button" class="btn btn-update btn-save-tour-status">Update</button>
+                        <button type="button" class="btn btn-reject btn-delete-tour">Delete</button>
                       </div>
                     </td>
                   </tr>
@@ -268,6 +314,7 @@ Includes private Chander Gari transport, guiding, and entry fees for 4 travelers
                           <option value="Completed" selected>Completed</option>
                         </select>
                         <button type="button" class="btn btn-update btn-save-tour-status">Update</button>
+                        <button type="button" class="btn btn-reject btn-delete-tour">Delete</button>
                       </div>
                     </td>
                   </tr>

@@ -1,9 +1,14 @@
-const commissionForm = document.getElementById('commissionForm');
+/**
+ * Admin Panel script (js/admin-dashboard.js)
+ * 1. Live commission calculation preview as the Admin types a percentage.
+ * 2. Clicking a dispute row navigates to that dispute's detail & saved chat view.
+ * 3. Document preview helper for submissions without a direct uploaded file URL.
+ */
 const commissionInput = document.getElementById('commissionRateInput');
 const previewText = document.getElementById('commissionPreviewText');
-const currentRateCaption = document.getElementById('currentRateCaption');
 
 function calculateCommissionPreview() {
+  if (!commissionInput || !previewText) return;
   const rate = parseFloat(commissionInput.value) || 0;
   const exampleBooking = 2000;
 
@@ -21,98 +26,29 @@ if (commissionInput) {
   commissionInput.addEventListener('input', calculateCommissionPreview);
 }
 
-if (commissionForm) {
-  commissionForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    calculateCommissionPreview();
-    currentRateCaption.textContent =
-      'Current rate: ' +
-      commissionInput.value +
-      '% · Applied to new bookings after the rate is updated.';
-  });
-}
-
-const verificationsTableBody = document.getElementById('verificationsTableBody');
-const pendingVerificationsCount = document.getElementById('pendingVerificationsCount');
-
-function updatePendingVerificationsCounter() {
-  if (!verificationsTableBody || !pendingVerificationsCount) return;
-  const pendingCount = verificationsTableBody.querySelectorAll('.badge-pending').length;
-  pendingVerificationsCount.textContent =
-    pendingCount + (pendingCount === 1 ? ' pending submission' : ' pending submissions');
-}
-
-const approveButtons = document.querySelectorAll('.btn-verify-approve');
-for (let i = 0; i < approveButtons.length; i++) {
-  approveButtons[i].addEventListener('click', function () {
-    const row = approveButtons[i].closest('tr');
-    row.querySelector('.verification-status-cell').innerHTML =
-      '<span class="badge badge-approved">Approved</span>';
-    updatePendingVerificationsCounter();
-  });
-}
-
-const rejectButtons = document.querySelectorAll('.btn-verify-reject');
-for (let i = 0; i < rejectButtons.length; i++) {
-  rejectButtons[i].addEventListener('click', function () {
-    const row = rejectButtons[i].closest('tr');
-    row.querySelector('.verification-status-cell').innerHTML =
-      '<span class="badge badge-rejected">Rejected</span>';
-    updatePendingVerificationsCounter();
-  });
-}
-
-const deleteVerificationButtons = document.querySelectorAll('.btn-verify-delete');
-for (let i = 0; i < deleteVerificationButtons.length; i++) {
-  deleteVerificationButtons[i].addEventListener('click', function () {
-    const row = deleteVerificationButtons[i].closest('tr');
-    if (row) {
-      row.remove();
-      updatePendingVerificationsCounter();
+const disputeRows = document.querySelectorAll('#disputesTableBody tr.row-clickable');
+for (let i = 0; i < disputeRows.length; i++) {
+  disputeRows[i].addEventListener('click', function (event) {
+    // Do not hijack clicks on the Delete button form inside the row
+    if (event.target.closest('form') || event.target.closest('button')) {
+      return;
+    }
+    const disputeDbId = disputeRows[i].getAttribute('data-dispute-db-id');
+    if (disputeDbId) {
+      window.location.href = 'index.php?page=admin-dashboard&dispute_id=' + disputeDbId + '#disputesCard';
     }
   });
 }
 
-const disputesTableBody = document.getElementById('disputesTableBody');
-const activeDisputesCounter = document.getElementById('activeDisputesCounter');
-const deleteDisputeButtons = document.querySelectorAll('.btn-delete-dispute');
-
-function updateActiveDisputesCounter() {
-  if (!disputesTableBody || !activeDisputesCounter) return;
-  const count = disputesTableBody.querySelectorAll('tr').length;
-  activeDisputesCounter.textContent =
-    count + (count === 1 ? ' active dispute' : ' active disputes');
-}
-
-for (let i = 0; i < deleteDisputeButtons.length; i++) {
-  deleteDisputeButtons[i].addEventListener('click', function () {
-    const row = deleteDisputeButtons[i].closest('tr');
-    if (row) {
-      row.remove();
-      updateActiveDisputesCounter();
+const previewLinks = document.querySelectorAll('.preview-doc-link[data-doc-summary]');
+for (let i = 0; i < previewLinks.length; i++) {
+  previewLinks[i].addEventListener('click', function (event) {
+    const href = previewLinks[i].getAttribute('href');
+    if (!href || href === '#') {
+      event.preventDefault();
+      const title = previewLinks[i].getAttribute('data-doc-title') || 'Submission Preview';
+      const summary = previewLinks[i].getAttribute('data-doc-summary') || '';
+      alert(title + '\n\n' + summary);
     }
-  });
-}
-
-const resolveTravelerBtn = document.getElementById('resolveTravelerBtn');
-const resolveHostBtn = document.getElementById('resolveHostBtn');
-const disputeStatusBadge = document.getElementById('detailDisputeStatusBadge');
-const disputeResolutionNote = document.getElementById('disputeResolutionNote');
-
-if (resolveTravelerBtn) {
-  resolveTravelerBtn.addEventListener('click', function () {
-    disputeStatusBadge.textContent = 'Resolved · Refunded';
-    disputeStatusBadge.className = 'badge badge-approved';
-    disputeResolutionNote.textContent =
-      'Decision recorded: Resolved for Traveler (Refund).';
-  });
-}
-
-if (resolveHostBtn) {
-  resolveHostBtn.addEventListener('click', function () {
-    disputeStatusBadge.textContent = 'Resolved · Payout';
-    disputeStatusBadge.className = 'badge badge-approved';
-    disputeResolutionNote.textContent =
-      'Decision recorded: Resolved for Host/Guide (Payout).';
   });
 }

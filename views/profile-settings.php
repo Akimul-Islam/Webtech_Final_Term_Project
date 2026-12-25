@@ -19,7 +19,7 @@
       </div>
 
       <nav class="sidebar-nav" aria-label="Profile Sidebar Navigation">
-        <a href="index.php?page=traveler-dashboard" id="backToDashboardLink" class="sidebar-link">
+        <a href="index.php?page=<?= htmlspecialchars($dashboardPage ?? 'traveler-dashboard') ?>" id="backToDashboardLink" class="sidebar-link">
           <i class="fa-solid fa-arrow-left"></i>
           <span>Back to Dashboard</span>
         </a>
@@ -42,9 +42,15 @@
       <header class="topbar">
         <div class="topbar-title">Profile Settings</div>
         <div class="topbar-user">
-          <span id="topbarUserName" class="topbar-user-name">MD. Akimul Islam</span>
-          <span id="topbarUserRole" class="badge badge-role">Role: Traveler</span>
-          <div id="topbarAvatar" class="avatar-circle">AI</div>
+          <span id="topbarUserName" class="topbar-user-name"><?= htmlspecialchars($user['full_name']) ?></span>
+          <span id="topbarUserRole" class="badge badge-role">Role: <?= htmlspecialchars($user['role']) ?></span>
+          <div id="topbarAvatar" class="avatar-circle">
+            <?php if (!empty($user['profile_photo'])): ?>
+              <img src="<?= htmlspecialchars($user['profile_photo']) ?>" alt="Profile Photo" class="avatar-img" />
+            <?php else: ?>
+              <?= htmlspecialchars($initials) ?>
+            <?php endif; ?>
+          </div>
         </div>
       </header>
 
@@ -65,12 +71,29 @@
               </div>
             </div>
 
-            <div id="profileStatusBanner" class="status-banner is-hidden" role="status"></div>
+            <?php if (!empty($profileErrors)): ?>
+              <div id="profileStatusBanner" class="status-banner status-error" role="alert">
+                <?= htmlspecialchars(implode(' ', $profileErrors)) ?>
+              </div>
+            <?php elseif (!empty($profileSuccess)): ?>
+              <div id="profileStatusBanner" class="status-banner status-success" role="status">
+                <?= htmlspecialchars($profileSuccess) ?>
+              </div>
+            <?php else: ?>
+              <div id="profileStatusBanner" class="status-banner is-hidden" role="status"></div>
+            <?php endif; ?>
 
             <form id="profileInfoForm" method="POST" action="index.php?page=profile-settings" enctype="multipart/form-data" novalidate>
+              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken ?? '') ?>" />
               <input type="hidden" name="form_type" value="profile_info" />
               <div class="photo-upload-row">
-                <div id="profilePreviewAvatar" class="avatar-circle avatar-lg">AI</div>
+                <div id="profilePreviewAvatar" class="avatar-circle avatar-lg">
+                  <?php if (!empty($user['profile_photo'])): ?>
+                    <img src="<?= htmlspecialchars($user['profile_photo']) ?>" alt="Profile Photo" class="avatar-img" />
+                  <?php else: ?>
+                    <?= htmlspecialchars($initials) ?>
+                  <?php endif; ?>
+                </div>
                 <div>
                   <div class="photo-upload-actions">
                     <label for="profilePhotoInput" class="btn btn-outline btn-upload-photo">
@@ -83,7 +106,9 @@
                       accept="image/jpeg,image/png"
                       class="is-hidden"
                     />
-                    <span id="profilePhotoFileName" class="file-input-name">No file chosen</span>
+                    <span id="profilePhotoFileName" class="file-input-name">
+                      <?= !empty($user['profile_photo']) ? htmlspecialchars(basename($user['profile_photo'])) : 'No file chosen' ?>
+                    </span>
                   </div>
                   <span class="form-hint form-hint-flush">JPG or PNG, up to 2 MB.</span>
                 </div>
@@ -96,7 +121,7 @@
                   id="profileFullName"
                   name="full_name"
                   class="form-control"
-                  value="MD. Akimul Islam"
+                  value="<?= htmlspecialchars($user['full_name']) ?>"
                   required
                 />
               </div>
@@ -108,7 +133,7 @@
                   id="profileEmail"
                   name="email"
                   class="form-control"
-                  value="akimul.islam@example.com"
+                  value="<?= htmlspecialchars($user['email']) ?>"
                   required
                 />
               </div>
@@ -120,7 +145,7 @@
                   id="profilePhone"
                   name="phone"
                   class="form-control"
-                  value="+880 1711-234567"
+                  value="<?= htmlspecialchars($user['phone']) ?>"
                   required
                 />
               </div>
@@ -137,9 +162,20 @@
               </div>
             </div>
 
-            <div id="passwordStatusBanner" class="status-banner is-hidden" role="status"></div>
+            <?php if (!empty($passwordErrors)): ?>
+              <div id="passwordStatusBanner" class="status-banner status-error" role="alert">
+                <?= htmlspecialchars(implode(' ', $passwordErrors)) ?>
+              </div>
+            <?php elseif (!empty($passwordSuccess)): ?>
+              <div id="passwordStatusBanner" class="status-banner status-success" role="status">
+                <?= htmlspecialchars($passwordSuccess) ?>
+              </div>
+            <?php else: ?>
+              <div id="passwordStatusBanner" class="status-banner is-hidden" role="status"></div>
+            <?php endif; ?>
 
             <form id="changePasswordForm" method="POST" action="index.php?page=profile-settings" novalidate>
+              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken ?? '') ?>" />
               <input type="hidden" name="form_type" value="change_password" />
               <div class="form-group">
                 <label for="currentPassword" class="form-label">Current Password</label>

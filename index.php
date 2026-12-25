@@ -1,67 +1,88 @@
 <?php
 /**
  * ============================================================================
- * FRONT CONTROLLER / ROUTER (index.php)
- * Project: Local Nest - Pure PHP MVC Architecture (No Frameworks)
+ * FRONT CONTROLLER / ENTRY POINT (index.php)
+ * Project: Local Nest — Integrated Homestay & Local Experience Booking Platform
+ * Architecture: Plain PHP MVC (No Frameworks — Lectures 07–12)
  *
- * How it works:
- * All pages are accessed through index.php?page=<page_name>.
- * Currently, each route loads its corresponding view from views/*.php.
- * Once you create your controllers inside controllers/, replace the require
- * line for each route with the 3-line controller call shown in the 'login'
- * comment below.
+ * Lecture 07 (Slide 18): No HTML and no SQL in this file. Every browser request
+ * enters here, starts the secured session, loads the PDO connection, and
+ * dispatches to the matching Controller method.
  * ============================================================================
  */
 
+// Lecture 09 (Slide 17 & 37) & Lecture 12 (Slide 25): Secure session cookie flags
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
 session_start();
 
-// Determine which page the user requested (default is 'home')
-$page = isset($_GET['page']) ? $_GET['page'] : 'home';
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/config/helpers.php';
+
+$page = isset($_GET['page']) ? trim((string) $_GET['page']) : 'home';
 
 switch ($page) {
     case 'home':
-        require __DIR__ . '/views/home.php';
+        require_once __DIR__ . '/controllers/HomeController.php';
+        $controller = new HomeController($pdo);
+        $controller->handle();
         break;
 
     case 'login':
-        // Once LoginController is created, replace the line below with:
-        // require_once __DIR__ . '/controllers/LoginController.php';
-        // $controller = new LoginController();
-        // $controller->handle();
-        require __DIR__ . '/views/login.php';
+        require_once __DIR__ . '/controllers/LoginController.php';
+        $controller = new LoginController($pdo);
+        $controller->handle();
         break;
 
     case 'register':
-        require __DIR__ . '/views/register.php';
+        require_once __DIR__ . '/controllers/RegisterController.php';
+        $controller = new RegisterController($pdo);
+        $controller->handle();
         break;
 
     case 'profile-settings':
-        require __DIR__ . '/views/profile-settings.php';
+        require_once __DIR__ . '/controllers/ProfileController.php';
+        $controller = new ProfileController($pdo);
+        $controller->handle();
         break;
 
     case 'traveler-dashboard':
-        require __DIR__ . '/views/traveler-dashboard.php';
+        require_once __DIR__ . '/controllers/TravelerController.php';
+        $controller = new TravelerController($pdo);
+        $controller->handle();
         break;
 
     case 'host-dashboard':
-        require __DIR__ . '/views/host-dashboard.php';
+        require_once __DIR__ . '/controllers/HostController.php';
+        $controller = new HostController($pdo);
+        $controller->handle();
         break;
 
     case 'guide-dashboard':
-        require __DIR__ . '/views/guide-dashboard.php';
+        require_once __DIR__ . '/controllers/GuideController.php';
+        $controller = new GuideController($pdo);
+        $controller->handle();
         break;
 
     case 'admin-dashboard':
-        require __DIR__ . '/views/admin-dashboard.php';
+        require_once __DIR__ . '/controllers/AdminController.php';
+        $controller = new AdminController($pdo);
+        $controller->handle();
         break;
 
     case 'logout':
-        // TODO: Move session_destroy() logic into LoginController::logout() when ready
-        header('Location: index.php?page=login');
-        exit;
+        require_once __DIR__ . '/controllers/LoginController.php';
+        $controller = new LoginController($pdo);
+        $controller->logout();
+        break;
 
     default:
-        require __DIR__ . '/views/home.php';
+        require_once __DIR__ . '/controllers/HomeController.php';
+        $controller = new HomeController($pdo);
+        $controller->handle();
         break;
 }
-?>

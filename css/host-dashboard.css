@@ -687,3 +687,325 @@ textarea.form-control {
     grid-template-columns: 1fr;
   }
 }
+
+/* Server flash banners & inline CRUD mini-forms */
+.status-banner {
+  padding: 10px 14px;
+  font-size: 0.8125rem;
+  border-radius: var(--radius-md);
+  margin-bottom: 18px;
+  border: 1px solid var(--border-color);
+}
+
+.status-banner.status-error {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.status-banner.status-success {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.inline-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.price-edit-input {
+  width: 84px;
+  padding: 5px 8px;
+  font-size: 0.8125rem;
+}
+
+.btn-sm-save {
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  background-color: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--border-color);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+/* Two-Way AJAX Negotiation & Price Settlement UI (Host Dashboard) */
+.negotiation-card-spaced {
+  margin-top: 24px;
+}
+
+.negotiation-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 18px;
+}
+
+.conv-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.conv-item {
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+  background-color: #ffffff;
+  cursor: pointer;
+}
+
+.conv-item.active {
+  background-color: var(--primary-light);
+  border-color: #bfdbfe;
+}
+
+.conv-item-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.conv-name-wrap {
+  flex: 1;
+}
+
+.conv-name {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.conv-item.active .conv-name span:first-child {
+  color: var(--primary);
+}
+
+.conv-time {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.conv-role {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.conv-listing-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.conv-listing {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.conv-preview {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.conv-offer-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background-color: #f1f5f9;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.conv-offer-pill.pill-pending {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.conv-offer-pill.pill-settled {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.chat-panel {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+
+.chat-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chat-header-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.chat-header-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.chat-price-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.chat-price-value {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.chat-messages {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.chat-day-divider {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.chat-bubble-wrap {
+  display: flex;
+  flex-direction: column;
+  max-width: 76%;
+}
+
+.chat-bubble-wrap.outgoing {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.chat-bubble-wrap.incoming {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.chat-bubble {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+}
+
+.chat-bubble-wrap.outgoing .chat-bubble {
+  background-color: var(--primary-light);
+  border: 1px solid #bfdbfe;
+}
+
+.chat-bubble-wrap.incoming .chat-bubble {
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+}
+
+.chat-timestamp {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.settlement-bar {
+  padding: 10px 18px;
+  border-top: 1px solid var(--border-color);
+  background-color: var(--bg-page);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.settlement-bar.settlement-pending {
+  background-color: #fffbeb;
+  border-top-color: #fde68a;
+  color: #92400e;
+}
+
+.settlement-bar.settlement-settled {
+  background-color: #ecfdf5;
+  border-top-color: #a7f3d0;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.btn-settle-offer {
+  background-color: #16a34a;
+  color: #ffffff;
+  padding: 7px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  border: 1px solid #15803d;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-settle-offer:hover {
+  background-color: #15803d;
+}
+
+.chat-composer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-color);
+}
+
+.chat-composer-grid {
+  display: grid;
+  grid-template-columns: 1fr 145px auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.negotiation-caption {
+  margin-top: 8px;
+}
+
+@media (max-width: 1024px) {
+  .negotiation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .chat-composer-grid {
+    grid-template-columns: 1fr;
+  }
+}

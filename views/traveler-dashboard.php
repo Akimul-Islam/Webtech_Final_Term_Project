@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Traveler Dashboard — Localnest</title>
@@ -55,15 +54,19 @@
       </div>
     </aside>
 
-
     <div class="main-wrapper">
-      <!-- Top Header Bar -->
       <header class="topbar">
         <div class="topbar-title">Dashboard</div>
         <div class="topbar-user">
-          <span class="topbar-user-name">MD. Akimul Islam</span>
+          <span class="topbar-user-name"><?= htmlspecialchars($traveler['full_name']) ?></span>
           <span class="badge badge-role">Role: Traveler</span>
-          <div class="avatar-circle">AI</div>
+          <div class="avatar-circle">
+            <?php if (!empty($traveler['profile_photo'])): ?>
+              <img src="<?= htmlspecialchars($traveler['profile_photo']) ?>" alt="Avatar" class="avatar-img" />
+            <?php else: ?>
+              <?= htmlspecialchars($initials) ?>
+            <?php endif; ?>
+          </div>
         </div>
       </header>
 
@@ -75,6 +78,16 @@
           </p>
         </div>
 
+        <?php if (!empty($errors)): ?>
+          <div class="status-banner status-error" role="alert">
+            <?= htmlspecialchars(implode(' ', $errors)) ?>
+          </div>
+        <?php elseif (!empty($success)): ?>
+          <div class="status-banner status-success" role="status">
+            <?= htmlspecialchars($success) ?>
+          </div>
+        <?php endif; ?>
+
         <div class="grid-traveler-top">
 
           <section id="itineraryBuilderCard" class="card" aria-labelledby="itineraryHeading">
@@ -82,28 +95,27 @@
               <div>
                 <h2 id="itineraryHeading" class="card-title">Smart Itinerary Builder</h2>
                 <p id="itinerarySummarySubtitle" class="card-subtitle">
-                  Your Sylhet getaway &middot; 3 days, 4 saved experiences.
+                  Your Bangladesh getaway &middot; <?= (int) $totalDays ?> day(s), <?= count($itineraryItems) ?> saved experience(s).
                 </p>
               </div>
             </div>
 
             <form id="addItineraryForm" method="POST" action="index.php?page=traveler-dashboard" class="itinerary-controls" novalidate>
+              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
               <input type="hidden" name="form_type" value="add_itinerary" />
               <div>
                 <label for="savedListingSelect" class="form-label">Saved destination / listing</label>
                 <select id="savedListingSelect" name="saved_listing" class="form-control">
-                  <option value="Sylhet · Jaflong & Dawki River Tour|Tour|Evening · group price|1500">
-                    Sylhet &middot; Jaflong &amp; Dawki River Tour (&#2547;1,500)
-                  </option>
-                  <option value="Srimangal Tea Garden Cottage|Homestay|2 nights · entire stay|2200">
-                    Srimangal Tea Garden Cottage (&#2547;2,200)
-                  </option>
-                  <option value="Nilgiri & Chimbuk Hill Sunrise Trek|Tour|Morning · group price|1200">
-                    Nilgiri &amp; Chimbuk Hill Sunrise Trek (&#2547;1,200)
-                  </option>
-                  <option value="Sajek Cloud View Eco Stay|Homestay|2 nights · entire stay|1800">
-                    Sajek Cloud View Eco Stay (&#2547;1,800)
-                  </option>
+                  <?php foreach ($catalogListings as $catItem): ?>
+                    <?php
+                      $itType = ($catItem['category'] === 'Homestay') ? 'Homestay' : 'Tour';
+                      $itMeta = ($itType === 'Homestay') ? '1 night · entire stay' : 'Guided · group price';
+                      $optVal = $catItem['title'] . '|' . $itType . '|' . $itMeta . '|' . $catItem['price'];
+                    ?>
+                    <option value="<?= htmlspecialchars($optVal) ?>">
+                      <?= htmlspecialchars($catItem['title']) ?> (&#2547;<?= number_format((float) $catItem['price'], 0) ?>)
+                    </option>
+                  <?php endforeach; ?>
                 </select>
               </div>
 
@@ -124,63 +136,56 @@
               <button type="submit" class="btn btn-primary">+ Add to Itinerary</button>
             </form>
 
-            <!-- Dynamic Timeline List (Manipulated via JavaScript DOM methods) -->
             <div id="itineraryTimeline" class="itinerary-timeline">
-              <!-- Item 1 -->
-              <div class="itinerary-item" data-day="1" data-type="Homestay" data-price="2400">
-                <span class="day-pill">Day 1</span>
-                <div>
-                  <div class="itinerary-info-title">Srimangal Green Homestay</div>
-                  <div class="itinerary-info-meta">
-                    <span class="badge badge-info">Homestay</span>
-                    <span>2 nights &middot; entire stay</span>
-                  </div>
-                </div>
-                <div class="itinerary-price">&#2547;2400.00</div>
-                <button type="button" class="btn btn-remove btn-remove-itinerary">Remove</button>
-              </div>
+              <?php if (empty($itineraryItems)): ?>
+                <p class="form-hint">Your itinerary is empty. Select a destination above and click + Add to Itinerary.</p>
+              <?php else: ?>
+                <?php foreach ($itineraryItems as $item): ?>
+                  <div
+                    class="itinerary-item"
+                    data-day="<?= (int) $item['day_number'] ?>"
+                    data-type="<?= htmlspecialchars($item['item_type']) ?>"
+                    data-price="<?= htmlspecialchars((string) $item['price']) ?>"
+                  >
+                    <span class="day-pill">Day <?= (int) $item['day_number'] ?></span>
+                    <div>
+                      <div class="itinerary-info-title"><?= htmlspecialchars($item['title']) ?></div>
+                      <div class="itinerary-info-meta">
+                        <span class="badge <?= $item['item_type'] === 'Homestay' ? 'badge-info' : 'badge-neutral' ?>">
+                          <?= htmlspecialchars($item['item_type']) ?>
+                        </span>
+                        <span><?= htmlspecialchars($item['details']) ?></span>
+                      </div>
+                    </div>
+                    <div class="itinerary-price">&#2547;<?= number_format((float) $item['price'], 2) ?></div>
 
-              <!-- Item 2 -->
-              <div class="itinerary-item" data-day="2" data-type="Tour" data-price="1200">
-                <span class="day-pill">Day 2</span>
-                <div>
-                  <div class="itinerary-info-title">Lawachara Rainforest Trail</div>
-                  <div class="itinerary-info-meta">
-                    <span class="badge badge-neutral">Tour</span>
-                    <span>Half day &middot; group price</span>
-                  </div>
-                </div>
-                <div class="itinerary-price">&#2547;1200.00</div>
-                <button type="button" class="btn btn-remove btn-remove-itinerary">Remove</button>
-              </div>
+                    <div class="itinerary-actions-group">
+                      <form method="POST" action="index.php?page=traveler-dashboard" class="inline-form">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                        <input type="hidden" name="form_type" value="update_itinerary_day" />
+                        <input type="hidden" name="itinerary_item_id" value="<?= (int) $item['id'] ?>" />
+                        <input
+                          type="number"
+                          name="day_number"
+                          value="<?= (int) $item['day_number'] ?>"
+                          min="1"
+                          max="14"
+                          class="form-control day-edit-input"
+                          aria-label="Update Day Number"
+                        />
+                        <button type="submit" class="btn btn-sm-update">Update</button>
+                      </form>
 
-              <!-- Item 3 -->
-              <div class="itinerary-item" data-day="3" data-type="Homestay" data-price="1600">
-                <span class="day-pill">Day 3</span>
-                <div>
-                  <div class="itinerary-info-title">Surma Riverside Guesthouse</div>
-                  <div class="itinerary-info-meta">
-                    <span class="badge badge-info">Homestay</span>
-                    <span>1 night &middot; entire stay</span>
+                      <form method="POST" action="index.php?page=traveler-dashboard" class="inline-form">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                        <input type="hidden" name="form_type" value="delete_itinerary_item" />
+                        <input type="hidden" name="itinerary_item_id" value="<?= (int) $item['id'] ?>" />
+                        <button type="submit" class="btn btn-remove btn-remove-itinerary">Remove</button>
+                      </form>
+                    </div>
                   </div>
-                </div>
-                <div class="itinerary-price">&#2547;1600.00</div>
-                <button type="button" class="btn btn-remove btn-remove-itinerary">Remove</button>
-              </div>
-
-              <!-- Item 4 -->
-              <div class="itinerary-item" data-day="3" data-type="Tour" data-price="800">
-                <span class="day-pill">Day 3</span>
-                <div>
-                  <div class="itinerary-info-title">Sylheti Seven-Layer Tea &amp; Food Tour</div>
-                  <div class="itinerary-info-meta">
-                    <span class="badge badge-neutral">Tour</span>
-                    <span>Evening &middot; group price</span>
-                  </div>
-                </div>
-                <div class="itinerary-price">&#2547;800.00</div>
-                <button type="button" class="btn btn-remove btn-remove-itinerary">Remove</button>
-              </div>
+                <?php endforeach; ?>
+              <?php endif; ?>
             </div>
           </section>
 
@@ -197,27 +202,25 @@
               <input
                 type="number"
                 id="homestaysTotalInput"
-                value="4000.00"
+                value="<?= number_format($homestaysTotal, 2, '.', '') ?>"
                 min="0"
                 step="100"
                 aria-label="Homestays Total in Taka"
               />
             </div>
 
-            <!-- Tours Total Row (Auto-synced with itinerary + editable) -->
             <div class="cost-input-row cost-input-row-spaced">
               <span>Tours Total (&#2547;)</span>
               <input
                 type="number"
                 id="toursTotalInput"
-                value="2000.00"
+                value="<?= number_format($toursTotal, 2, '.', '') ?>"
                 min="0"
                 step="100"
                 aria-label="Tours Total in Taka"
               />
             </div>
 
-            <!-- Number of Participants -->
             <div class="form-group">
               <label for="participantsInput" class="form-label">Number of Participants</label>
               <input
@@ -233,11 +236,11 @@
             <div class="split-summary-box">
               <div class="split-summary-row">
                 <span>Total Trip Cost</span>
-                <strong id="totalTripCostDisplay">&#2547;6000.00</strong>
+                <strong id="totalTripCostDisplay">&#2547;<?= number_format($totalTripCost, 2, '.', '') ?></strong>
               </div>
               <div class="split-per-person-row">
                 <span class="split-per-person-label">Cost Per Person (&#2547;)</span>
-                <span id="costPerPersonDisplay" class="split-per-person-value">1500.00</span>
+                <span id="costPerPersonDisplay" class="split-per-person-value"><?= number_format($perPersonCost, 2, '.', '') ?></span>
               </div>
             </div>
 
@@ -246,7 +249,6 @@
             </p>
           </section>
         </div>
-
 
         <section id="ajaxNegotiationCard" class="card" aria-labelledby="negotiationHeading">
           <div class="card-header">
@@ -262,95 +264,135 @@
             <div>
               <div class="conv-list-header">
                 <span>Active conversations</span>
-                <span id="activeConvCount">3</span>
+                <span id="activeConvCount"><?= count($conversations) ?></span>
               </div>
 
-              <div class="conv-item active" data-conv-id="meherunnissa">
-                <div class="conv-item-top">
-                  <div class="avatar-circle">MP</div>
-                  <div class="conv-name-wrap">
-                    <div class="conv-name">
-                      <span>Meherunnissa Ponni</span>
-                      <span class="conv-time">10:24</span>
+              <?php foreach ($conversations as $conv): ?>
+                <?php
+                  $isActive = $activeConversation && ((int) $activeConversation['id'] === (int) $conv['id']);
+                  $pillClass = '';
+                  $pillText  = 'Listed · ৳' . number_format((float) $conv['listed_price'], 0);
+                  if (($conv['offer_status'] ?? '') === 'Settled' && $conv['settled_price'] !== null) {
+                      $pillClass = 'pill-settled';
+                      $pillText  = 'Settled · ৳' . number_format((float) $conv['settled_price'], 0);
+                  } elseif ($conv['latest_offer'] !== null) {
+                      $pillClass = 'pill-pending';
+                      $pillText  = 'Offer · ৳' . number_format((float) $conv['latest_offer'], 0);
+                  }
+                ?>
+                <div class="conv-item <?= $isActive ? 'active' : '' ?>" data-conv-id="<?= (int) $conv['id'] ?>">
+                  <div class="conv-item-top">
+                    <div class="avatar-circle"><?= htmlspecialchars($conv['partner_initials']) ?></div>
+                    <div class="conv-name-wrap">
+                      <div class="conv-name">
+                        <span><?= htmlspecialchars($conv['partner_name']) ?></span>
+                        <span class="conv-time"><?= htmlspecialchars($conv['last_time']) ?></span>
+                      </div>
+                      <div class="conv-role"><?= htmlspecialchars($conv['partner_role']) ?></div>
                     </div>
-                    <div class="conv-role">Host</div>
                   </div>
-                </div>
-                <div class="conv-listing">Srimangal Green Homestay</div>
-                <div class="conv-preview" data-conv-preview="meherunnissa">Happy to consider an offer.</div>
-              </div>
-
-              <div class="conv-item" data-conv-id="jemam">
-                <div class="conv-item-top">
-                  <div class="avatar-circle">JI</div>
-                  <div class="conv-name-wrap">
-                    <div class="conv-name">
-                      <span>Jemam Bin Islam</span>
-                      <span class="conv-time">09:45</span>
-                    </div>
-                    <div class="conv-role">Guide</div>
+                  <div class="conv-listing-row">
+                    <div class="conv-listing"><?= htmlspecialchars($conv['listing_title']) ?></div>
+                    <span class="conv-offer-pill <?= $pillClass ?>"><?= htmlspecialchars($pillText) ?></span>
                   </div>
+                  <div class="conv-preview"><?= htmlspecialchars($conv['last_preview']) ?></div>
                 </div>
-                <div class="conv-listing">Lawachara Rainforest Trail</div>
-                <div class="conv-preview" data-conv-preview="jemam">We can start at 8 AM.</div>
-              </div>
-
-              <div class="conv-item" data-conv-id="farzana">
-                <div class="conv-item-top">
-                  <div class="avatar-circle">FR</div>
-                  <div class="conv-name-wrap">
-                    <div class="conv-name">
-                      <span>Farzana Rahman</span>
-                      <span class="conv-time">Yesterday</span>
-                    </div>
-                    <div class="conv-role">Host</div>
-                  </div>
-                </div>
-                <div class="conv-listing">Surma Riverside Guesthouse</div>
-                <div class="conv-preview" data-conv-preview="farzana">Your group is welcome!</div>
-              </div>
+              <?php endforeach; ?>
             </div>
 
-            <div class="chat-panel">
-              <!-- Chat Header -->
+            <div class="chat-panel" data-viewer-type="traveler">
+              <?php
+                $actStatus   = $activeConversation['offer_status'] ?? 'Open';
+                $actSettled  = isset($activeConversation['settled_price']) && $activeConversation['settled_price'] !== null
+                    ? (float) $activeConversation['settled_price'] : null;
+                $actLatest   = isset($activeConversation['latest_offer']) && $activeConversation['latest_offer'] !== null
+                    ? (float) $activeConversation['latest_offer'] : null;
+                $actOfferedBy = $activeConversation['offered_by'] ?? null;
+                $actListed   = (float) ($activeConversation['listed_price'] ?? 0);
+
+                $barClass = '';
+                $canSettle = false;
+                if ($actStatus === 'Settled' && $actSettled !== null) {
+                    $barClass = 'settlement-settled';
+                    $barText  = 'Price Settled at ৳' . number_format($actSettled, 2) . ' — Synced to your Smart Itinerary & Split Cost Calculator.';
+                } elseif ($actLatest !== null && $actOfferedBy === 'partner') {
+                    $barClass  = 'settlement-pending';
+                    $canSettle = true;
+                    $barText   = 'Counter-offer from ' . ($activeConversation['partner_name'] ?? 'Host/Guide') . ': ৳' . number_format($actLatest, 2) . ' (Listed: ৳' . number_format($actListed, 2) . ')';
+                } elseif ($actLatest !== null && $actOfferedBy === 'traveler') {
+                    $barText = 'Your offer of ৳' . number_format($actLatest, 2) . ' is pending — waiting for ' . ($activeConversation['partner_name'] ?? 'Host/Guide') . ' to accept or counter.';
+                } else {
+                    $barText = 'No offer settled yet. Send an offer below to negotiate the price.';
+                }
+              ?>
               <div class="chat-header">
                 <div class="chat-header-left">
-                  <div id="chatHeaderAvatar" class="avatar-circle">MP</div>
+                  <div id="chatHeaderAvatar" class="avatar-circle">
+                    <?= htmlspecialchars($activeConversation['partner_initials'] ?? 'LN') ?>
+                  </div>
                   <div>
                     <div id="chatHeaderTitle" class="chat-header-title">
-                      Meherunnissa Ponni &middot; Host
+                      <?= htmlspecialchars(($activeConversation['partner_name'] ?? 'Host') . ' · ' . ($activeConversation['partner_role'] ?? 'Host')) ?>
                     </div>
                     <div id="chatHeaderMeta" class="chat-header-meta">
-                      Srimangal Green Homestay &middot; 2 nights &middot; 4 guests
+                      <?= htmlspecialchars($activeConversation['listing_meta'] ?? '') ?>
                     </div>
                   </div>
                 </div>
                 <div class="text-right">
-                  <div class="chat-price-label">Itinerary price</div>
-                  <div id="chatHeaderPrice" class="chat-price-value">&#2547;2,400.00</div>
+                  <div id="chatHeaderPriceLabel" class="chat-price-label">
+                    <?= ($actStatus === 'Settled' && $actSettled !== null) ? 'Settled price' : 'Listed price' ?>
+                  </div>
+                  <div id="chatHeaderPrice" class="chat-price-value">
+                    &#2547;<?= number_format(($actStatus === 'Settled' && $actSettled !== null) ? $actSettled : $actListed, 2) ?>
+                  </div>
                 </div>
               </div>
 
               <div id="chatMessagesContainer" class="chat-messages" aria-live="polite">
-                <div class="chat-day-divider">Today</div>
+                <div class="chat-day-divider">Conversation History</div>
 
-                <div class="chat-bubble-wrap outgoing">
-                  <div class="chat-bubble">
-                    Hi Meherunnissa! We're planning a two-night stay in Srimangal for 4 guests. Is there any flexibility on the price?
+                <?php foreach ($activeMessages as $msg): ?>
+                  <?php
+                    $isMine      = ($msg['sender_type'] === 'traveler');
+                    $authorLabel = $isMine ? 'You' : $msg['sender_label'];
+                  ?>
+                  <div class="chat-bubble-wrap <?= $isMine ? 'outgoing' : 'incoming' ?>">
+                    <div class="chat-bubble">
+                      <?= htmlspecialchars($msg['message_text']) ?>
+                      <?php if ($msg['offer_price'] !== null): ?>
+                        <strong>(Offer: &#2547;<?= number_format((float) $msg['offer_price'], 2) ?>)</strong>
+                      <?php endif; ?>
+                    </div>
+                    <div class="chat-timestamp">
+                      <?= htmlspecialchars($authorLabel) ?> &middot; <?= htmlspecialchars($msg['sent_time']) ?>
+                    </div>
                   </div>
-                  <div class="chat-timestamp">You &middot; 10:20 AM</div>
-                </div>
+                <?php endforeach; ?>
+              </div>
 
-                <div class="chat-bubble-wrap incoming">
-                  <div class="chat-bubble">
-                    Hi Akimul! Yes, the listed total is &#2547;2,400 for your group. I'm happy to consider an offer for the two nights.
-                  </div>
-                  <div class="chat-timestamp">Meherunnissa &middot; 10:24 AM</div>
-                </div>
+              <div id="settlementActionBar" class="settlement-bar <?= $barClass ?>">
+                <span id="settlementStatusText"><?= htmlspecialchars($barText) ?></span>
+                <form id="settleNegotiationForm" method="POST" action="index.php?page=traveler-dashboard" class="<?= $canSettle ? 'inline-form' : 'inline-form is-hidden' ?>">
+                  <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                  <input type="hidden" name="form_type" value="settle_negotiation" />
+                  <input type="hidden" id="settleConversationId" name="conversation_id" value="<?= (int) ($activeConversation['id'] ?? 0) ?>" />
+                  <button type="submit" id="settleOfferBtn" class="btn-settle-offer">
+                    Accept &amp; Settle &#2547;<?= number_format((float) ($actLatest ?? 0), 2) ?>
+                  </button>
+                </form>
               </div>
 
               <form id="ajaxNegotiationForm" method="POST" action="index.php?page=traveler-dashboard" class="chat-composer" novalidate>
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
                 <input type="hidden" name="form_type" value="send_negotiation" />
+                <input
+                  type="hidden"
+                  id="negotiationConversationId"
+                  name="conversation_id"
+                  value="<?= (int) ($activeConversation['id'] ?? 0) ?>"
+                />
+
                 <div class="chat-composer-grid">
                   <div>
                     <label for="negotiationMessageInput" class="form-label">Message</label>
@@ -359,8 +401,7 @@
                       id="negotiationMessageInput"
                       name="message"
                       class="form-control"
-                      value="Would you accept &#2547;2,200 for the two-night stay?"
-                      placeholder="Write a message to negotiate..."
+                      placeholder="Write a message or propose a price..."
                       required
                     />
                   </div>
@@ -372,9 +413,9 @@
                       id="negotiationOfferInput"
                       name="offer_price"
                       class="form-control"
-                      value="2200"
-                      min="1"
-                      required
+                      value="<?= htmlspecialchars((string) ($actLatest ?? max(500, $actListed - 200))) ?>"
+                      min="500"
+                      placeholder="Optional"
                     />
                   </div>
 
@@ -384,7 +425,7 @@
                 </div>
 
                 <span id="negotiationCaption" class="form-hint negotiation-caption">
-                  Proposed offer only. Your itinerary remains at &#2547;2,400 until a new price is agreed.
+                  Messages and offers sync in real time with your Host or Guide via AJAX (api/negotiations.php).
                 </span>
               </form>
             </div>

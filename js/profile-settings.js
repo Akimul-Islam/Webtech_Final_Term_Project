@@ -1,72 +1,16 @@
-const profileForm = document.getElementById('profileInfoForm');
-const profileBanner = document.getElementById('profileStatusBanner');
+/**
+ * Profile Settings script (js/profile-settings.js)
+ * Updates the selected file name preview while letting forms submit to ProfileController.php.
+ */
 const photoInput = document.getElementById('profilePhotoInput');
 const photoFileName = document.getElementById('profilePhotoFileName');
 
-if (photoInput) {
+if (photoInput && photoFileName) {
   photoInput.addEventListener('change', function () {
     if (photoInput.files.length > 0) {
       photoFileName.textContent = photoInput.files[0].name;
+    } else {
+      photoFileName.textContent = 'No file chosen';
     }
-  });
-}
-
-if (profileForm) {
-  profileForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-
-    const fullName = document.getElementById('profileFullName').value.trim();
-    const email = document.getElementById('profileEmail').value.trim();
-    const phone = document.getElementById('profilePhone').value.trim();
-
-    profileBanner.style.display = 'block';
-
-    if (fullName === '' || email === '' || phone === '') {
-      profileBanner.textContent = 'Full Name, Email, and Phone Number are required.';
-      profileBanner.className = 'status-banner status-error';
-      return;
-    }
-
-    document.getElementById('topbarUserName').textContent = fullName;
-
-    profileBanner.textContent = 'Profile changes validated.';
-    profileBanner.className = 'status-banner status-success';
-  });
-}
-
-const passwordForm = document.getElementById('changePasswordForm');
-const passwordBanner = document.getElementById('passwordStatusBanner');
-
-if (passwordForm) {
-  passwordForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-
-    const currentPassword = document.getElementById('currentPassword').value;
-    const newPassword = document.getElementById('newPassword').value;
-    const confirmNewPassword = document.getElementById('confirmNewPassword').value;
-
-    passwordBanner.style.display = 'block';
-
-    if (currentPassword === '' || newPassword === '' || confirmNewPassword === '') {
-      passwordBanner.textContent = 'Please fill in all three password fields.';
-      passwordBanner.className = 'status-banner status-error';
-      return;
-    }
-
-    if (newPassword.length < 8) {
-      passwordBanner.textContent = 'New password must be at least 8 characters.';
-      passwordBanner.className = 'status-banner status-error';
-      return;
-    }
-
-    if (newPassword !== confirmNewPassword) {
-      passwordBanner.textContent = 'New password and confirmation do not match.';
-      passwordBanner.className = 'status-banner status-error';
-      return;
-    }
-
-    passwordBanner.textContent = 'Password validated!.';
-    passwordBanner.className = 'status-banner status-success';
-    passwordForm.reset();
   });
 }

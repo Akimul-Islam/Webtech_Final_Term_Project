@@ -21,12 +21,23 @@
       <h1 id="loginHeading" class="auth-title">Welcome Back</h1>
       <p class="auth-subtitle">Log in to access your dashboard</p>
 
-      <div id="loginStatusBanner" class="status-banner" role="status" aria-live="polite">
-        Error or success messages appear here.
-      </div>
+      <?php if (!empty($errors)): ?>
+        <div id="loginStatusBanner" class="status-banner status-error" role="alert" aria-live="polite">
+          <?= htmlspecialchars(implode(' ', $errors)) ?>
+        </div>
+      <?php elseif (!empty($success) || isset($_GET['logged_out'])): ?>
+        <div id="loginStatusBanner" class="status-banner status-success" role="status" aria-live="polite">
+          <?= htmlspecialchars(!empty($success) ? $success : 'You have logged out safely.') ?>
+        </div>
+      <?php else: ?>
+        <div id="loginStatusBanner" class="status-banner" role="status" aria-live="polite">
+          Enter your email and password to access your dashboard.
+        </div>
+      <?php endif; ?>
 
-      
       <form id="loginForm" method="POST" action="index.php?page=login" novalidate>
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken ?? '') ?>" />
+
         <div class="form-group">
           <label for="loginEmail" class="form-label">Email Address</label>
           <input
@@ -34,6 +45,7 @@
             id="loginEmail"
             name="email"
             class="form-control"
+            value="<?= htmlspecialchars($email ?? '') ?>"
             placeholder="Enter your email address"
             required
           />
@@ -53,7 +65,7 @@
 
         <div class="auth-options-row">
           <label class="checkbox-label">
-            <input type="checkbox" id="rememberMe" name="remember" />
+            <input type="checkbox" id="rememberMe" name="remember" <?= !empty($rememberMe) ? 'checked' : '' ?> />
             <span>Remember Me</span>
           </label>
           <a href="index.php?page=profile-settings" id="forgotPasswordLink">Forgot Password?</a>

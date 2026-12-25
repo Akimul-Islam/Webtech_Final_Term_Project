@@ -1,52 +1,23 @@
-const registerForm = document.getElementById('registerForm');
-const statusBanner = document.getElementById('registerStatusBanner');
+/**
+ * Registration form script (js/register.js)
+ * Submits directly to RegisterController.php for server-side PHP validation,
+ * password_hash(PASSWORD_DEFAULT), and MySQL insertion.
+ */
+const regPasswordInput = document.getElementById('regPassword');
+const regConfirmInput = document.getElementById('regConfirmPassword');
+const regBanner = document.getElementById('registerStatusBanner');
 
-if (registerForm) {
-  registerForm.addEventListener('submit', function (event) {
-    event.preventDefault();
+function checkPasswordMatchHint() {
+  if (!regPasswordInput || !regConfirmInput || !regBanner) return;
+  if (regConfirmInput.value.length > 0 && regPasswordInput.value !== regConfirmInput.value) {
+    regBanner.textContent = 'Passwords do not match yet.';
+    regBanner.className = 'status-banner status-error';
+  } else if (regBanner.textContent === 'Passwords do not match yet.') {
+    regBanner.className = 'status-banner is-hidden';
+  }
+}
 
-    const fullName = document.getElementById('regFullName').value.trim();
-    const email = document.getElementById('regEmail').value.trim();
-    const role = document.getElementById('regRole').value;
-    const password = document.getElementById('regPassword').value;
-    const confirmPassword = document.getElementById('regConfirmPassword').value;
-
-    statusBanner.style.display = 'block';
-
-
-    if (fullName === '' || email === '' || password === '' || confirmPassword === '') {
-      statusBanner.textContent = 'All fields are required to create an account.';
-      statusBanner.className = 'status-banner status-error';
-      return;
-    }
-
-    if (!email.includes('@') || !email.includes('.')) {
-      statusBanner.textContent = 'Please enter a valid email address.';
-      statusBanner.className = 'status-banner status-error';
-      return;
-    }
-
-    if (password.length < 8) {
-      statusBanner.textContent = 'Password must be at least 8 characters long.';
-      statusBanner.className = 'status-banner status-error';
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      statusBanner.textContent = 'Passwords do not match. Please try again.';
-      statusBanner.className = 'status-banner status-error';
-      return;
-    }
-
-    statusBanner.textContent = 'Registration valid! Redirecting to your dashboard...';
-    statusBanner.className = 'status-banner status-success';
-
-    if (role === 'Host') {
-      window.location.href = 'index.php?page=host-dashboard';
-    } else if (role === 'Guide') {
-      window.location.href = 'index.php?page=guide-dashboard';
-    } else {
-      window.location.href = 'index.php?page=traveler-dashboard';
-    }
-  });
+if (regPasswordInput && regConfirmInput) {
+  regPasswordInput.addEventListener('input', checkPasswordMatchHint);
+  regConfirmInput.addEventListener('input', checkPasswordMatchHint);
 }

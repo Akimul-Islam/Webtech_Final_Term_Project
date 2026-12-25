@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -62,9 +61,15 @@
         <div class="topbar-title">Dashboard</div>
 
         <div class="topbar-user">
-          <span class="topbar-user-name">Rafid Tahasin</span>
+          <span class="topbar-user-name"><?= htmlspecialchars($admin['full_name']) ?></span>
           <span class="badge badge-role">Role: Admin</span>
-          <div class="avatar-circle">RT</div>
+          <div class="avatar-circle">
+            <?php if (!empty($admin['profile_photo'])): ?>
+              <img src="<?= htmlspecialchars($admin['profile_photo']) ?>" alt="Avatar" class="avatar-img" />
+            <?php else: ?>
+              <?= htmlspecialchars($initials) ?>
+            <?php endif; ?>
+          </div>
         </div>
       </header>
 
@@ -76,6 +81,16 @@
             Manage platform commission, review submissions, and resolve booking disputes.
           </p>
         </div>
+
+        <?php if (!empty($errors)): ?>
+          <div class="status-banner status-error" role="alert">
+            <?= htmlspecialchars(implode(' ', $errors)) ?>
+          </div>
+        <?php elseif (!empty($success)): ?>
+          <div class="status-banner status-success" role="status">
+            <?= htmlspecialchars($success) ?>
+          </div>
+        <?php endif; ?>
 
         <section id="commissionCard" class="card" aria-labelledby="commissionHeading">
 
@@ -89,6 +104,7 @@
           </div>
 
           <form id="commissionForm" method="POST" action="index.php?page=admin-dashboard" class="commission-grid" novalidate>
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
             <input type="hidden" name="form_type" value="update_commission" />
 
             <div>
@@ -102,7 +118,7 @@
                   id="commissionRateInput"
                   name="commission_rate"
                   class="form-control"
-                  value="10"
+                  value="<?= htmlspecialchars((string) $commissionRate) ?>"
                   min="0"
                   max="50"
                   step="0.5"
@@ -121,14 +137,14 @@
               </div>
 
               <div id="commissionPreviewText" class="commission-preview-value">
-                Example &#2547;2,000 Booking &rarr; Platform Fee: &#2547;200 | Host/Guide Net Earnings: &#2547;1,800
+                Example &#2547;2,000 Booking &rarr; Platform Fee: &#2547;<?= htmlspecialchars((string) $exampleFee) ?> | Host/Guide Net Earnings: &#2547;<?= htmlspecialchars((string) $exampleNet) ?>
               </div>
             </div>
 
           </form>
 
           <p id="currentRateCaption" class="form-hint mt-10">
-            Current rate: 10% &middot; Applied to new bookings after the rate is updated.
+            Current rate: <?= htmlspecialchars((string) $commissionRate) ?>% &middot; Synced directly with Host earnings analytics in MySQL.
           </p>
 
         </section>
@@ -142,12 +158,12 @@
               </h2>
 
               <p class="card-subtitle">
-                Review documents and photos before approving submissions for publication.
+                Review documents and uploaded homestay place photos before approving submissions for publication.
               </p>
             </div>
 
             <span id="pendingVerificationsCount" class="card-meta-right">
-              3 pending submissions
+              <?= (int) $pendingVerCount ?> pending <?= $pendingVerCount === 1 ? 'submission' : 'submissions' ?>
             </span>
           </div>
 
@@ -165,136 +181,91 @@
               </thead>
 
               <tbody id="verificationsTableBody">
+                <?php if (empty($verifications)): ?>
+                  <tr>
+                    <td colspan="5">No verification submissions in queue.</td>
+                  </tr>
+                <?php else: ?>
+                  <?php foreach ($verifications as $ver): ?>
+                    <?php
+                      $vBadge = 'badge-pending';
+                      if ($ver['status'] === 'Approved') {
+                          $vBadge = 'badge-approved';
+                      } elseif ($ver['status'] === 'Rejected') {
+                          $vBadge = 'badge-rejected';
+                      }
+                    ?>
+                    <tr>
+                      <td>
+                        <span class="cell-primary"><?= htmlspecialchars($ver['submission_type']) ?></span>
+                        <span class="cell-secondary"><?= htmlspecialchars($ver['item_title']) ?></span>
+                      </td>
 
-                <tr>
-                  <td>
-                    <span class="cell-primary">Host Listing</span>
-                    <span class="cell-secondary">Srimangal Green Homestay</span>
-                  </td>
+                      <td>
+                        <span class="cell-primary"><?= htmlspecialchars($ver['submitted_by']) ?></span>
+                        <span class="cell-secondary"><?= htmlspecialchars($ver['submitted_date']) ?></span>
+                      </td>
 
-                  <td>
-                    <span class="cell-primary">Meherunnissa Ponni</span>
-                    <span class="cell-secondary">Oct 23, 2026</span>
-                  </td>
+                      <td>
+                        <?php if (!empty($ver['preview_file_path'])): ?>
+                          <a
+                            href="<?= htmlspecialchars($ver['preview_file_path']) ?>"
+                            target="_blank"
+                            rel="noopener"
+                            class="preview-doc-link"
+                          ><?= htmlspecialchars($ver['preview_label']) ?></a>
+                        <?php else: ?>
+                          <a
+                            href="#"
+                            class="preview-doc-link"
+                            data-doc-title="<?= htmlspecialchars($ver['item_title'] . ' — ' . $ver['submission_type']) ?>"
+                            data-doc-summary="<?= htmlspecialchars('Submitted by ' . $ver['submitted_by'] . ' (' . $ver['file_summary'] . ')') ?>"
+                          ><?= htmlspecialchars($ver['preview_label']) ?></a>
+                        <?php endif; ?>
 
-                  <td>
-                    <a
-                      href="#"
-                      class="preview-doc-link"
-                      data-doc-title="Srimangal Green Homestay — Listing Photos"
-                      data-doc-meta="Submitted by Meherunnissa Ponni · 6 high-resolution JPG photos verified for property authenticity in Srimangal, Sylhet."
-                    >View listing photos</a>
+                        <span class="cell-secondary"><?= htmlspecialchars($ver['file_summary']) ?></span>
+                      </td>
 
-                    <span class="cell-secondary">6 photos &middot; JPG</span>
-                  </td>
+                      <td class="verification-status-cell">
+                        <span class="badge <?= $vBadge ?>"><?= htmlspecialchars($ver['status']) ?></span>
+                      </td>
 
-                  <td class="verification-status-cell">
-                    <span class="badge badge-pending">Pending</span>
-                  </td>
+                      <td>
+                        <div class="action-btns">
+                          <form method="POST" action="index.php?page=admin-dashboard" class="inline-form">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                            <input type="hidden" name="form_type" value="verification_action" />
+                            <input type="hidden" name="verification_id" value="<?= (int) $ver['id'] ?>" />
+                            <input type="hidden" name="action_type" value="approve" />
+                            <button type="submit" class="btn btn-accept btn-verify-approve">
+                              Approve &amp; Publish
+                            </button>
+                          </form>
 
-                  <td>
-                    <div class="action-btns">
-                      <button type="button" class="btn btn-accept btn-verify-approve">
-                        Approve &amp; Publish
-                      </button>
+                          <form method="POST" action="index.php?page=admin-dashboard" class="inline-form">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                            <input type="hidden" name="form_type" value="verification_action" />
+                            <input type="hidden" name="verification_id" value="<?= (int) $ver['id'] ?>" />
+                            <input type="hidden" name="action_type" value="reject" />
+                            <button type="submit" class="btn btn-reject btn-verify-reject">
+                              Reject
+                            </button>
+                          </form>
 
-                      <button type="button" class="btn btn-reject btn-verify-reject">
-                        Reject
-                      </button>
-
-                      <button type="button" class="btn btn-delete-neutral btn-verify-delete">
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td>
-                    <span class="cell-primary">Guide Certificate</span>
-                    <span class="cell-secondary">Tourism certification</span>
-                  </td>
-
-                  <td>
-                    <span class="cell-primary">Jemam Bin Islam</span>
-                    <span class="cell-secondary">Oct 23, 2026</span>
-                  </td>
-
-                  <td>
-                    <a
-                      href="#"
-                      class="preview-doc-link"
-                      data-doc-title="Jemam Bin Islam — Bangladesh Tourism Board License"
-                      data-doc-meta="File: tourism-certificate.pdf · Issued by Bangladesh Parjatan Corporation (Valid through 2028)."
-                    >View certificate</a>
-
-                    <span class="cell-secondary">tourism-certificate.pdf</span>
-                  </td>
-
-                  <td class="verification-status-cell">
-                    <span class="badge badge-pending">Pending</span>
-                  </td>
-
-                  <td>
-                    <div class="action-btns">
-                      <button type="button" class="btn btn-accept btn-verify-approve">
-                        Approve &amp; Publish
-                      </button>
-
-                      <button type="button" class="btn btn-reject btn-verify-reject">
-                        Reject
-                      </button>
-
-                      <button type="button" class="btn btn-delete-neutral btn-verify-delete">
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td>
-                    <span class="cell-primary">Tour Package</span>
-                    <span class="cell-secondary">Ratargul &amp; Bisnakandi Boat Tour</span>
-                  </td>
-
-                  <td>
-                    <span class="cell-primary">Mahmudul Hasan</span>
-                    <span class="cell-secondary">Oct 22, 2026</span>
-                  </td>
-
-                  <td>
-                    <a
-                      href="#"
-                      class="preview-doc-link"
-                      data-doc-title="Ratargul & Bisnakandi Boat Tour — Tour Package Dossier"
-                      data-doc-meta="Submitted by Mahmudul Hasan · Includes 1 safety & itinerary PDF + 4 verified Sylhet destination photos."
-                    >View itinerary &amp; photos</a>
-
-                    <span class="cell-secondary">1 PDF &middot; 4 photos</span>
-                  </td>
-
-                  <td class="verification-status-cell">
-                    <span class="badge badge-pending">Pending</span>
-                  </td>
-
-                  <td>
-                    <div class="action-btns">
-                      <button type="button" class="btn btn-accept btn-verify-approve">
-                        Approve &amp; Publish
-                      </button>
-
-                      <button type="button" class="btn btn-reject btn-verify-reject">
-                        Reject
-                      </button>
-
-                      <button type="button" class="btn btn-delete-neutral btn-verify-delete">
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-
+                          <form method="POST" action="index.php?page=admin-dashboard" class="inline-form">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                            <input type="hidden" name="form_type" value="verification_action" />
+                            <input type="hidden" name="verification_id" value="<?= (int) $ver['id'] ?>" />
+                            <input type="hidden" name="action_type" value="delete" />
+                            <button type="submit" class="btn btn-delete-neutral btn-verify-delete">
+                              Delete
+                            </button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                <?php endif; ?>
               </tbody>
             </table>
           </div>
@@ -310,12 +281,12 @@
               </h2>
 
               <p class="card-subtitle">
-                Review the complaint and saved negotiation history before choosing a resolution.
+                Review the complaint and saved negotiation history before choosing a resolution, or log a new dispute case.
               </p>
             </div>
 
             <span id="activeDisputesCounter" class="card-meta-right">
-              3 active disputes
+              <?= count($disputes) ?> <?= count($disputes) === 1 ? 'dispute' : 'disputes' ?>
             </span>
           </div>
 
@@ -323,7 +294,7 @@
 
             <div>
               <h3 class="dispute-subhead">
-                Active disputes
+                Active disputes (click a row to inspect)
               </h3>
 
               <div class="table-responsive">
@@ -340,207 +311,221 @@
                   </thead>
 
                   <tbody id="disputesTableBody">
+                    <?php if (empty($disputes)): ?>
+                      <tr>
+                        <td colspan="5">No disputes on record.</td>
+                      </tr>
+                    <?php else: ?>
+                      <?php foreach ($disputes as $dsp): ?>
+                        <?php $isSelected = $selectedDispute && ((int) $selectedDispute['id'] === (int) $dsp['id']); ?>
+                        <tr
+                          class="row-clickable <?= $isSelected ? 'row-selected' : '' ?>"
+                          data-dispute-db-id="<?= (int) $dsp['id'] ?>"
+                        >
+                          <td>
+                            <span class="cell-primary dispute-id-text"><?= htmlspecialchars($dsp['dispute_code']) ?></span>
+                            <span class="cell-secondary dispute-selected-tag">
+                              <?= $isSelected ? 'Selected' : htmlspecialchars($dsp['status']) ?>
+                            </span>
+                          </td>
 
-                    <tr class="row-clickable row-selected" data-dispute-id="DSP-1042">
-                      <td>
-                        <span class="cell-primary dispute-id-text">DSP-1042</span>
-                        <span class="cell-secondary dispute-selected-tag">Selected</span>
-                      </td>
+                          <td><?= htmlspecialchars($dsp['booking_code']) ?></td>
 
-                      <td>BK-2081</td>
+                          <td>
+                            <span class="cell-primary"><?= htmlspecialchars($dsp['traveler_name']) ?></span>
+                            <span class="cell-secondary"><?= htmlspecialchars($dsp['partner_name']) ?> &middot; <?= htmlspecialchars($dsp['partner_role']) ?></span>
+                          </td>
 
-                      <td>
-                        <span class="cell-primary">Tanvir Ahmed</span>
-                        <span class="cell-secondary">Meherunnissa Ponni &middot; Host</span>
-                      </td>
+                          <td><?= htmlspecialchars($dsp['complaint_title']) ?></td>
 
-                      <td>Airport pickup not provided</td>
-
-                      <td>
-                        <button type="button" class="btn btn-reject btn-delete-dispute">Delete</button>
-                      </td>
-                    </tr>
-
-                    <tr class="row-clickable" data-dispute-id="DSP-1041">
-                      <td>
-                        <span class="cell-primary">DSP-1041</span>
-                        <span class="cell-secondary dispute-selected-tag"></span>
-                      </td>
-
-                      <td>BK-2074</td>
-
-                      <td>
-                        <span class="cell-primary">Nusrat Jahan</span>
-                        <span class="cell-secondary">Jemam Bin Islam &middot; Guide</span>
-                      </td>
-
-                      <td>Tour itinerary changed</td>
-
-                      <td>
-                        <button type="button" class="btn btn-reject btn-delete-dispute">Delete</button>
-                      </td>
-                    </tr>
-
-                    <tr class="row-clickable" data-dispute-id="DSP-1039">
-                      <td>
-                        <span class="cell-primary">DSP-1039</span>
-                        <span class="cell-secondary dispute-selected-tag"></span>
-                      </td>
-
-                      <td>BK-2068</td>
-
-                      <td>
-                        <span class="cell-primary">Tasnim Zara</span>
-                        <span class="cell-secondary">Mahmudul Hasan &middot; Guide</span>
-                      </td>
-
-                      <td>Cancellation fee questioned</td>
-
-                      <td>
-                        <button type="button" class="btn btn-reject btn-delete-dispute">Delete</button>
-                      </td>
-                    </tr>
-
+                          <td>
+                            <form method="POST" action="index.php?page=admin-dashboard" class="inline-form">
+                              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                              <input type="hidden" name="form_type" value="delete_dispute" />
+                              <input type="hidden" name="dispute_id" value="<?= (int) $dsp['id'] ?>" />
+                              <button type="submit" class="btn btn-reject btn-delete-dispute">Delete</button>
+                            </form>
+                          </td>
+                        </tr>
+                      <?php endforeach; ?>
+                    <?php endif; ?>
                   </tbody>
                 </table>
               </div>
 
-              <p id="disputeTableFootnote" class="form-hint mt-12">
-                The selected dispute's booking details and saved conversation are shown alongside this table. No resolution has been recorded.
-              </p>
+              <div class="create-dispute-box">
+                <h3 class="dispute-subhead">Log New Dispute Case (Create)</h3>
+                <form id="createDisputeForm" method="POST" action="index.php?page=admin-dashboard" novalidate>
+                  <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                  <input type="hidden" name="form_type" value="create_dispute" />
+
+                  <div class="dispute-form-grid">
+                    <div>
+                      <label for="newDisputeBookingCode" class="form-label">Booking ID</label>
+                      <input type="text" id="newDisputeBookingCode" name="booking_code" class="form-control" placeholder="e.g., BK-2095" required />
+                    </div>
+                    <div>
+                      <label for="newDisputeListing" class="form-label">Listing / Tour</label>
+                      <input type="text" id="newDisputeListing" name="listing_title" class="form-control" placeholder="e.g., Sajek Cloud View" required />
+                    </div>
+                    <div>
+                      <label for="newDisputeTotal" class="form-label">Booking Total (&#2547;)</label>
+                      <input type="number" id="newDisputeTotal" name="booking_total" class="form-control" value="1800" min="500" required />
+                    </div>
+                    <div>
+                      <label for="newDisputeTraveler" class="form-label">Traveler Name</label>
+                      <input type="text" id="newDisputeTraveler" name="traveler_name" class="form-control" placeholder="e.g., MD. Akimul Islam" required />
+                    </div>
+                    <div>
+                      <label for="newDisputePartner" class="form-label">Host / Guide Name</label>
+                      <input type="text" id="newDisputePartner" name="partner_name" class="form-control" placeholder="e.g., Farzana Rahman" required />
+                    </div>
+                    <div>
+                      <label for="newDisputeRole" class="form-label">Partner Role</label>
+                      <select id="newDisputeRole" name="partner_role" class="form-control">
+                        <option value="Host">Host</option>
+                        <option value="Guide">Guide</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="dispute-form-grid">
+                    <div>
+                      <label for="newDisputeReason" class="form-label">Complaint Reason</label>
+                      <input type="text" id="newDisputeReason" name="complaint_title" class="form-control" placeholder="Short summary" required />
+                    </div>
+                    <div>
+                      <label for="newDisputeDesc" class="form-label">Details &amp; Initial Evidence</label>
+                      <input type="text" id="newDisputeDesc" name="complaint_desc" class="form-control" placeholder="Describe what happened..." required />
+                    </div>
+                    <div>
+                      <label class="form-label">Record Case</label>
+                      <button type="submit" class="btn btn-primary btn-block">+ Open Dispute Case</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
             </div>
 
             <div class="dispute-detail-card">
+              <?php if ($selectedDispute): ?>
+                <?php
+                  $dspBadgeClass = ($selectedDispute['status'] === 'Under review') ? 'badge-info' : 'badge-approved';
+                ?>
+                <div class="dispute-detail-header">
+                  <h3 id="detailDisputeId" class="dispute-detail-id">
+                    <?= htmlspecialchars($selectedDispute['dispute_code']) ?>
+                  </h3>
 
-              <div class="dispute-detail-header">
-                <h3 id="detailDisputeId" class="dispute-detail-id">
-                  DSP-1042
-                </h3>
-
-                <span id="detailDisputeStatusBadge" class="badge badge-info">
-                  Under review
-                </span>
-              </div>
-
-              <div id="detailBookingTitle" class="dispute-booking-title">
-                BK-2081 &middot; Srimangal Green Homestay
-              </div>
-
-              <div id="detailBookingMeta" class="dispute-booking-meta">
-                Oct 20&ndash;22, 2026 &middot; Booking total: &#2547;2,400.00
-              </div>
-
-              <div id="detailParties" class="dispute-parties">
-                Tanvir Ahmed (Traveler) &middot; Meherunnissa Ponni (Host)
-              </div>
-
-              <div class="complaint-box">
-                <div class="complaint-label">
-                  Complaint reason
+                  <span id="detailDisputeStatusBadge" class="badge <?= $dspBadgeClass ?>">
+                    <?= htmlspecialchars($selectedDispute['status']) ?>
+                  </span>
                 </div>
 
-                <div id="detailComplaintTitle" class="complaint-title">
-                  Airport pickup not provided
+                <div id="detailBookingTitle" class="dispute-booking-title">
+                  <?= htmlspecialchars($selectedDispute['booking_code']) ?> &middot; <?= htmlspecialchars($selectedDispute['listing_title']) ?>
                 </div>
 
-                <p id="detailComplaintDesc" class="complaint-desc">
-                  Traveler requests &#2547;500 for a taxi. Host is reviewing the updated arrival time and driver records.
+                <div id="detailBookingMeta" class="dispute-booking-meta">
+                  <?= htmlspecialchars($selectedDispute['booking_dates']) ?> &middot; Booking total: &#2547;<?= number_format((float) $selectedDispute['booking_total'], 2) ?>
+                </div>
+
+                <div id="detailParties" class="dispute-parties">
+                  <?= htmlspecialchars($selectedDispute['traveler_name']) ?> (Traveler) &middot; <?= htmlspecialchars($selectedDispute['partner_name']) ?> (<?= htmlspecialchars($selectedDispute['partner_role']) ?>)
+                </div>
+
+                <div class="complaint-box">
+                  <div class="complaint-label">
+                    Complaint reason
+                  </div>
+
+                  <div id="detailComplaintTitle" class="complaint-title">
+                    <?= htmlspecialchars($selectedDispute['complaint_title']) ?>
+                  </div>
+
+                  <p id="detailComplaintDesc" class="complaint-desc">
+                    <?= htmlspecialchars($selectedDispute['complaint_desc']) ?>
+                  </p>
+                </div>
+
+                <div class="saved-conv-header">
+                  <span class="saved-conv-title">
+                    Saved negotiation conversation
+                  </span>
+
+                  <span id="detailMsgCount" class="card-meta-right">
+                    <?= count($selectedDispute['messages']) ?> message(s)
+                  </span>
+                </div>
+
+                <div id="detailMessagesBox" class="saved-conv-box">
+                  <?php foreach ($selectedDispute['messages'] as $dMsg): ?>
+                    <div class="saved-msg-item">
+                      <div class="saved-msg-author">
+                        <?= htmlspecialchars($dMsg['author_label']) ?>
+                      </div>
+                      <div class="saved-msg-time">
+                        <?= htmlspecialchars($dMsg['sent_time']) ?>
+                      </div>
+                      <div>
+                        <?= htmlspecialchars($dMsg['message_text']) ?>
+                      </div>
+                    </div>
+                  <?php endforeach; ?>
+                </div>
+
+                <div class="dispute-actions-col">
+                  <form method="POST" action="index.php?page=admin-dashboard">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                    <input type="hidden" name="form_type" value="resolve_dispute" />
+                    <input type="hidden" name="dispute_id" value="<?= (int) $selectedDispute['id'] ?>" />
+                    <input type="hidden" name="resolution" value="refund_traveler" />
+                    <button type="submit" id="resolveTravelerBtn" class="btn btn-outline-primary btn-block">
+                      Resolve for Traveler (Refund)
+                    </button>
+                  </form>
+
+                  <form method="POST" action="index.php?page=admin-dashboard">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                    <input type="hidden" name="form_type" value="resolve_dispute" />
+                    <input type="hidden" name="dispute_id" value="<?= (int) $selectedDispute['id'] ?>" />
+                    <input type="hidden" name="resolution" value="payout_host" />
+                    <button type="submit" id="resolveHostBtn" class="btn btn-outline-primary btn-block">
+                      Resolve for Host/Guide (Payout)
+                    </button>
+                  </form>
+                </div>
+
+                <p id="disputeResolutionNote" class="form-hint mt-10">
+                  Current decision status: <?= htmlspecialchars($selectedDispute['status']) ?>.
                 </p>
-              </div>
-
-              <div class="saved-conv-header">
-                <span class="saved-conv-title">
-                  Saved negotiation conversation
-                </span>
-
-                <span id="detailMsgCount" class="card-meta-right">
-                  4 messages
-                </span>
-              </div>
-
-              <div id="detailMessagesBox" class="saved-conv-box">
-
-                <div class="saved-msg-item">
-                  <div class="saved-msg-author">
-                    Tanvir Ahmed &middot; Traveler
-                  </div>
-
-                  <div class="saved-msg-time">
-                    Oct 22 &middot; 09:15
-                  </div>
-
-                  <div>
-                    Our &#2547;2,400 booking included airport pickup, but no driver arrived. We paid &#2547;500 for a taxi. Could you reimburse that cost?
-                  </div>
-                </div>
-
-                <div class="saved-msg-item">
-                  <div class="saved-msg-author">
-                    Meherunnissa Ponni &middot; Host
-                  </div>
-
-                  <div class="saved-msg-time">
-                    Oct 22 &middot; 10:02
-                  </div>
-
-                  <div>
-                    I arranged a driver for 14:00. The flight arrived later than the time shared. Please send your arrival time and taxi receipt so we can review.
-                  </div>
-                </div>
-
-                <div class="saved-msg-item">
-                  <div class="saved-msg-author">
-                    Tanvir Ahmed &middot; Traveler
-                  </div>
-
-                  <div class="saved-msg-time">
-                    Oct 22 &middot; 10:18
-                  </div>
-
-                  <div>
-                    Attached flight delay notice and &#2547;500 airport taxi receipt for review.
-                  </div>
-                </div>
-
-                <div class="saved-msg-item">
-                  <div class="saved-msg-author">
-                    Meherunnissa Ponni &middot; Host
-                  </div>
-
-                  <div class="saved-msg-time">
-                    Oct 22 &middot; 10:40
-                  </div>
-
-                  <div>
-                    Thank you, I have asked Admin support to help mediate the airport transfer fee.
-                  </div>
-                </div>
-
-              </div>
-
-              <div class="saved-conv-note">
-                &#8964; More saved messages below &middot; Read-only history
-              </div>
-
-              <div class="dispute-actions-col">
-
-                <button type="button" id="resolveTravelerBtn" class="btn btn-outline-primary btn-block">
-                  Resolve for Traveler (Refund)
-                </button>
-
-                <button type="button" id="resolveHostBtn" class="btn btn-outline-primary btn-block">
-                  Resolve for Host/Guide (Payout)
-                </button>
-
-              </div>
-
-              <p id="disputeResolutionNote" class="form-hint mt-10">
-                Review both parties' evidence before recording a final decision.
-              </p>
-
+              <?php else: ?>
+                <p class="form-hint">No active dispute selected.</p>
+              <?php endif; ?>
             </div>
           </div>
 
+        </section>
+
+        <section class="card" aria-labelledby="auditLogHeading">
+          <div class="card-header">
+            <div>
+              <h2 id="auditLogHeading" class="card-title">Security &amp; Activity Audit Log</h2>
+              <p class="card-subtitle">
+                Recent platform events recorded on the server in <code>logs/activity.txt</code> using PHP file handling.
+              </p>
+            </div>
+          </div>
+
+          <?php if (empty($recentLogs)): ?>
+            <p class="form-hint">No activity logged yet. Log in, update rates, or submit listings to generate audit entries.</p>
+          <?php else: ?>
+            <ul class="audit-log-list">
+              <?php foreach ($recentLogs as $logLine): ?>
+                <li class="audit-log-item"><?= htmlspecialchars($logLine) ?></li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
         </section>
 
       </main>

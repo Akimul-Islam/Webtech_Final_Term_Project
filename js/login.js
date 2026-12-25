@@ -1,34 +1,16 @@
+/**
+ * Login form script (js/login.js)
+ * Form submissions go directly to LoginController.php for server-side validation,
+ * password_verify(), session regeneration, and "Remember Me" cookie handling.
+ */
+const loginEmailInput = document.getElementById('loginEmail');
+const loginStatusBanner = document.getElementById('loginStatusBanner');
 
-const loginForm = document.getElementById('loginForm');
-const emailInput = document.getElementById('loginEmail');
-const passwordInput = document.getElementById('loginPassword');
-const statusBanner = document.getElementById('loginStatusBanner');
-
-if (loginForm) {
-  loginForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-
-    const email = emailInput.value.trim();
-    const password = passwordInput.value.trim();
-
-
-    if (email === '' || password === '') {
-      statusBanner.textContent = 'Please enter both your email and password.';
-      statusBanner.className = 'status-banner status-error';
-      return;
+if (loginEmailInput && loginStatusBanner) {
+  loginEmailInput.addEventListener('input', function () {
+    if (loginStatusBanner.classList.contains('status-error')) {
+      loginStatusBanner.classList.remove('status-error');
+      loginStatusBanner.textContent = 'Enter your email and password to access your dashboard.';
     }
-
-
-    if (!email.includes('@') || !email.includes('.')) {
-      statusBanner.textContent = 'Please enter a valid email address.';
-      statusBanner.className = 'status-banner status-error';
-      return;
-    }
-
-
-    statusBanner.textContent = 'Validation passed! Redirecting to dashboard...';
-    statusBanner.className = 'status-banner status-success';
-
-    window.location.href = 'index.php?page=traveler-dashboard';
   });
 }

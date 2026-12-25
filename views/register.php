@@ -21,9 +21,17 @@
       <h1 id="registerHeading" class="auth-title">Create an Account</h1>
       <p class="auth-subtitle">Join as a Traveler, Host, or Local Tour Guide</p>
 
-      <div id="registerStatusBanner" class="status-banner is-hidden" role="alert"></div>
+      <?php if (!empty($errors)): ?>
+        <div id="registerStatusBanner" class="status-banner status-error" role="alert">
+          <?= htmlspecialchars(implode(' ', $errors)) ?>
+        </div>
+      <?php else: ?>
+        <div id="registerStatusBanner" class="status-banner is-hidden" role="alert"></div>
+      <?php endif; ?>
 
       <form id="registerForm" method="POST" action="index.php?page=register" novalidate>
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken ?? '') ?>" />
+
         <div class="form-group">
           <label for="regFullName" class="form-label">Full Name</label>
           <input
@@ -31,6 +39,7 @@
             id="regFullName"
             name="full_name"
             class="form-control"
+            value="<?= htmlspecialchars($fullName ?? '') ?>"
             placeholder="Enter your full name"
             required
           />
@@ -43,6 +52,7 @@
             id="regEmail"
             name="email"
             class="form-control"
+            value="<?= htmlspecialchars($email ?? '') ?>"
             placeholder="Enter your email address"
             required
           />
@@ -51,9 +61,9 @@
         <div class="form-group">
           <label for="regRole" class="form-label">Select Your Role</label>
           <select id="regRole" name="role" class="form-control" required>
-            <option value="Traveler">Traveler (Guest)</option>
-            <option value="Host">Host (Homestay Owner)</option>
-            <option value="Guide">Local Tour Guide</option>
+            <option value="Traveler" <?= ($role ?? 'Traveler') === 'Traveler' ? 'selected' : '' ?>>Traveler (Guest)</option>
+            <option value="Host" <?= ($role ?? '') === 'Host' ? 'selected' : '' ?>>Host (Homestay Owner)</option>
+            <option value="Guide" <?= ($role ?? '') === 'Guide' ? 'selected' : '' ?>>Local Tour Guide</option>
           </select>
         </div>
 
@@ -65,7 +75,7 @@
               id="regPassword"
               name="password"
               class="form-control"
-              placeholder="Create a password"
+              placeholder="Create a password (min 8 chars)"
               required
             />
           </div>

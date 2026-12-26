@@ -3,28 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Localnest — Find Local Homestays &amp; Custom Guided Tours</title>
+  <title>Localnest — Homestays &amp; Local Guided Tours in Bangladesh</title>
+  <link rel="stylesheet" href="css/common.css" />
   <link rel="stylesheet" href="css/index.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
-<body data-page="home">
+<body>
 
   <header class="public-navbar">
     <div class="container navbar-inner">
-      <a href="index.php?page=home" class="brand-logo" aria-label="Localnest Home">
-        <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
+      <a href="index.php?page=home" class="brand-logo">
+        <img src="photos/localnest logo.svg" alt="Localnest Logo" width="34" height="34" />
         <span>localnest</span>
       </a>
 
       <nav class="nav-links" aria-label="Main Navigation">
-        <a href="#featuredSection" class="nav-link <?= ($category ?? 'all') === 'all' ? 'active' : '' ?>" data-nav-filter="all">Home</a>
-        <a href="#featuredSection" class="nav-link <?= ($category ?? '') === 'Homestay' ? 'active' : '' ?>" data-nav-filter="Homestay">Homestays</a>
-        <a href="#featuredSection" class="nav-link <?= ($category ?? '') === 'Local tour' ? 'active' : '' ?>" data-nav-filter="Local tour">Local Tours</a>
-        <a href="index.php?page=register" class="nav-link">Become a Host/Guide</a>
+        <a href="index.php?page=home" class="nav-link <?= $category === 'all' ? 'active' : '' ?>">All</a>
+        <a href="index.php?page=home&amp;category=Homestay#featuredSection" class="nav-link <?= $category === 'Homestay' ? 'active' : '' ?>">Homestays</a>
+        <a href="index.php?page=home&amp;category=Local+tour#featuredSection" class="nav-link <?= $category === 'Local tour' ? 'active' : '' ?>">Local Tours</a>
+        <a href="index.php?page=register" class="nav-link">Become a Host / Guide</a>
       </nav>
 
       <div class="nav-actions">
-        <?php if (!empty($isLoggedIn)): ?>
+        <?php if ($isLoggedIn): ?>
           <a href="index.php?page=<?= htmlspecialchars($dashboardPage) ?>" class="btn btn-outline-primary">My Dashboard</a>
           <a href="index.php?page=logout" class="btn btn-primary">Logout</a>
         <?php else: ?>
@@ -39,88 +40,51 @@
     <section class="hero-section">
       <div class="container">
         <h1 class="hero-title">Find Local Homestays &amp;<br />Custom Guided Tours</h1>
-        <p class="hero-subtitle">
-          Stay with welcoming hosts. Explore with local experts. Find your kind of getaway.
-        </p>
+        <p class="hero-subtitle">Stay with verified Bangladeshi hosts and explore with local tour guides.</p>
 
-        <form id="homeSearchForm" method="GET" action="index.php" class="search-bar-card" novalidate>
+        <form method="GET" action="index.php#featuredSection" class="search-bar-card">
           <input type="hidden" name="page" value="home" />
-          <div class="search-field">
-            <label for="searchDestination">Destination</label>
-            <div class="input-with-icon">
-              <i class="fa-solid fa-location-dot"></i>
-              <input
-                type="text"
-                id="searchDestination"
-                name="destination"
-                class="form-control"
-                value="<?= htmlspecialchars($destination ?? '') ?>"
-                placeholder="Where do you want to go?"
-              />
-            </div>
+
+          <div>
+            <label for="destinationInput" class="form-label">Destination or Keyword</label>
+            <input
+              type="text"
+              id="destinationInput"
+              name="destination"
+              class="form-control"
+              placeholder="Sylhet, Sajek, Cox's Bazar, Sundarbans..."
+              value="<?= htmlspecialchars($destination) ?>"
+            />
           </div>
 
-          <div class="search-field">
-            <label for="searchDate">Date</label>
-            <div class="input-with-icon">
-              <i class="fa-regular fa-calendar"></i>
-              <input
-                type="<?= !empty($date) ? 'date' : 'text' ?>"
-                id="searchDate"
-                name="date"
-                class="form-control"
-                value="<?= htmlspecialchars($date ?? '') ?>"
-                placeholder="Select a date"
-                onfocus="this.type='date'"
-                onblur="if(!this.value) this.type='text'"
-              />
-            </div>
+          <div>
+            <label for="categorySelect" class="form-label">Category</label>
+            <select id="categorySelect" name="category" class="form-control">
+              <option value="all" <?= $category === 'all' ? 'selected' : '' ?>>All Listings</option>
+              <option value="Homestay" <?= $category === 'Homestay' ? 'selected' : '' ?>>Homestays</option>
+              <option value="Local tour" <?= $category === 'Local tour' ? 'selected' : '' ?>>Local Tours</option>
+            </select>
           </div>
 
-          <div class="search-field">
-            <label for="searchCategory">Category</label>
-            <div class="input-with-icon">
-              <i class="fa-solid fa-border-all"></i>
-              <select id="searchCategory" name="category" class="form-control">
-                <option value="all" <?= ($category ?? 'all') === 'all' ? 'selected' : '' ?>>Homestay or Tour</option>
-                <option value="Homestay" <?= ($category ?? '') === 'Homestay' ? 'selected' : '' ?>>Homestay</option>
-                <option value="Local tour" <?= ($category ?? '') === 'Local tour' ? 'selected' : '' ?>>Local Tour</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-primary search-btn">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <span>Search</span>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-magnifying-glass"></i> Search
           </button>
         </form>
-
-        <?php if (!empty($searchError)): ?>
-          <div class="search-error-banner" role="alert">
-            <?= htmlspecialchars($searchError) ?>
-          </div>
-        <?php endif; ?>
       </div>
     </section>
 
     <section id="featuredSection" class="featured-section">
       <div class="container">
         <div class="section-header">
-          <div>
-            <h2 class="section-title">Featured Homestays &amp; Tours</h2>
-            <p class="section-subtitle" id="featuredFilterStatus">
-              <?php if (($destination ?? '') !== '' || ($category ?? 'all') !== 'all'): ?>
-                Showing <?= count($listings ?? []) ?> verified result(s)<?= ($destination ?? '') !== '' ? ' for "' . htmlspecialchars($destination) . '"' : '' ?>.
-              <?php else: ?>
-                Thoughtfully chosen stays and experiences, brought to you by locals.
-              <?php endif; ?>
-            </p>
-          </div>
+          <h2 class="section-title">Verified Homestays &amp; Guided Tours</h2>
+          <p class="section-subtitle">Listings approved by the platform administrator appear below.</p>
         </div>
 
-        <div id="listingsGrid" class="listings-grid">
+        <div class="listings-grid">
           <?php if (empty($listings)): ?>
-            <p class="empty-catalog-msg">No approved homestays or local tours matched your search.</p>
+            <div class="empty-catalog-msg card">
+              <p>No approved listings match your search yet. Once a Host adds a homestay or a Guide creates a tour package and Admin approves it, it appears here.</p>
+            </div>
           <?php else: ?>
             <?php foreach ($listings as $item): ?>
               <article class="listing-card">
@@ -131,30 +95,37 @@
                       alt="<?= htmlspecialchars($item['title']) ?>"
                       class="listing-thumb-img"
                     />
-                  <?php elseif ($item['category'] === 'Homestay'): ?>
-                    <i class="fa-solid fa-house"></i>
-                    <span>Homestay image</span>
                   <?php else: ?>
-                    <i class="fa-regular fa-map"></i>
-                    <span>Tour image</span>
+                    <i class="fa-solid <?= $item['type'] === 'Homestay' ? 'fa-house' : 'fa-compass' ?>"></i>
+                    <span><?= htmlspecialchars($item['category']) ?></span>
                   <?php endif; ?>
                 </div>
+
                 <div class="listing-body">
                   <div class="listing-meta-top">
-                    <span class="listing-type-label"><?= htmlspecialchars($item['category']) ?></span>
-                    <span class="badge badge-verified">
-                      <i class="fa-regular fa-circle-check"></i>
-                      Verified
+                    <span class="badge <?= $item['type'] === 'Homestay' ? 'badge-info' : 'badge-verified' ?>">
+                      <?= htmlspecialchars($item['category']) ?>
                     </span>
+                    <span class="listing-type-label">Verified</span>
                   </div>
+
                   <h3 class="listing-title"><?= htmlspecialchars($item['title']) ?></h3>
                   <p class="listing-location">
                     <i class="fa-solid fa-location-dot"></i>
                     <?= htmlspecialchars($item['location']) ?>
                   </p>
+
                   <div class="listing-footer">
-                    <div class="listing-price">&#2547;<?= number_format((float) $item['price'], 0) ?> <span>/ <?= htmlspecialchars($item['unit']) ?></span></div>
-                    <a href="index.php?page=traveler-dashboard&amp;start_type=<?= urlencode($item['category']) ?>&amp;start_id=<?= (int) $item['id'] ?>#ajaxNegotiationCard" class="btn btn-primary">View / Book</a>
+                    <div class="listing-price">
+                      ৳<?= number_format((float) $item['price'], 0) ?>
+                      <span>/ <?= htmlspecialchars($item['unit']) ?></span>
+                    </div>
+                    <a
+                      href="index.php?page=traveler-dashboard&amp;start_type=<?= urlencode($item['type']) ?>&amp;start_id=<?= (int) $item['id'] ?>#ajaxNegotiationCard"
+                      class="btn btn-outline-primary"
+                    >
+                      View / Book
+                    </a>
                   </div>
                 </div>
               </article>
@@ -166,38 +137,33 @@
   </main>
 
   <footer class="public-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <a href="index.php?page=home" class="brand-logo">
-            <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
-            <span>localnest</span>
-          </a>
-          <p class="footer-tagline">A little closer to local life.</p>
-          <p class="footer-copy">&copy; 2026 Localnest. All rights reserved.</p>
-        </div>
+    <div class="container footer-grid">
+      <div>
+        <a href="index.php?page=home" class="brand-logo">
+          <img src="photos/localnest logo.svg" alt="Localnest Logo" width="30" height="30" />
+          <span>localnest</span>
+        </a>
+        <p class="footer-tagline">Integrated Homestay &amp; Local Experience Booking Platform across Bangladesh.</p>
+        <p class="footer-copy">&copy; <?= date('Y') ?> Localnest Bangladesh.</p>
+      </div>
 
-        <div>
-          <h4 class="footer-col-title">Explore</h4>
-          <ul class="footer-links">
-            <li><a href="index.php?page=home">Home</a></li>
-            <li><a href="index.php?page=home&amp;category=Homestay#featuredSection">Homestays</a></li>
-            <li><a href="index.php?page=home&amp;category=Local+tour#featuredSection">Local Tours</a></li>
-          </ul>
-        </div>
+      <div>
+        <h4 class="footer-col-title">Explore</h4>
+        <ul class="footer-links">
+          <li><a href="index.php?page=home&amp;category=Homestay#featuredSection">Verified Homestays</a></li>
+          <li><a href="index.php?page=home&amp;category=Local+tour#featuredSection">Local Guided Tours</a></li>
+        </ul>
+      </div>
 
-        <div>
-          <h4 class="footer-col-title">Community &amp; support</h4>
-          <ul class="footer-links">
-            <li><a href="index.php?page=register">Become a Host/Guide</a></li>
-            <li><a href="index.php?page=profile-settings">Help Center</a></li>
-            <li><a href="index.php?page=login">Privacy &amp; Terms</a></li>
-          </ul>
-        </div>
+      <div>
+        <h4 class="footer-col-title">Account</h4>
+        <ul class="footer-links">
+          <li><a href="index.php?page=login">Sign In</a></li>
+          <li><a href="index.php?page=register">Create Account</a></li>
+        </ul>
       </div>
     </div>
   </footer>
 
-  <script src="js/index.js"></script>
 </body>
 </html>

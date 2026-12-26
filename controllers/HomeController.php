@@ -1,10 +1,5 @@
 <?php
-/**
- * ============================================================================
- * HOME CONTROLLER (controllers/HomeController.php)
- * Handles GET search/filter requests on the Public Homepage (Lecture 07 & 08).
- * ============================================================================
- */
+// HomeController - public homepage search and category filtering
 
 require_once __DIR__ . '/../models/HomestayModel.php';
 
@@ -19,38 +14,16 @@ class HomeController
 
     public function handle(): void
     {
-        $destination = test_input($_GET['destination'] ?? '');
-        $date        = test_input($_GET['date'] ?? '');
+        $destination = substr(test_input($_GET['destination'] ?? ''), 0, 100);
         $category    = test_input($_GET['category'] ?? 'all');
-        $searchError = '';
 
-        // 1. Validate optional destination length & safe characters
-        if (mb_strlen($destination) > 100) {
-            $destination = mb_substr($destination, 0, 100);
-        }
-
-        // 2. Validate optional YYYY-MM-DD date if provided
-        if ($date !== '') {
-            $dt = DateTime::createFromFormat('Y-m-d', $date);
-            if (!$dt || $dt->format('Y-m-d') !== $date) {
-                $searchError = 'Please select a valid date in YYYY-MM-DD format.';
-                $date = '';
-            }
-        }
-
-        // 3. Whitelist category filter
-        $allowedCategories = ['all', 'Homestay', 'Local tour'];
-        if (!in_array($category, $allowedCategories, true)) {
+        if (!in_array($category, ['all', 'Homestay', 'Local tour'], true)) {
             $category = 'all';
         }
 
-        // 4. Read approved listings from MySQL
-        $listings = $this->homestayModel->getApprovedCatalog($destination, $category);
-
-        // Current session state for navbar buttons
+        $listings      = $this->homestayModel->getApprovedCatalog($destination, $category);
         $isLoggedIn    = !empty($_SESSION['user_id']);
-        $currentRole   = $_SESSION['role'] ?? '';
-        $dashboardPage = $isLoggedIn ? role_dashboard_page($currentRole) : 'login';
+        $dashboardPage = $isLoggedIn ? role_dashboard_page($_SESSION['role'] ?? '') : 'login';
 
         require __DIR__ . '/../views/home.php';
     }

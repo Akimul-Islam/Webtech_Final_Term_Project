@@ -3,83 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login — Localnest</title>
+  <title>Sign In — Localnest</title>
+  <link rel="stylesheet" href="css/common.css" />
   <link rel="stylesheet" href="css/login.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
-<body class="auth-page" data-page="login">
+<body>
 
-  <header class="auth-header">
-    <a href="index.php?page=home" class="brand-logo">
-      <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
-      <span>localnest</span>
-    </a>
-    <a href="index.php?page=home" class="auth-header-link">Back to Home</a>
-  </header>
+  <div class="auth-page">
+    <header class="auth-header">
+      <a href="index.php?page=home" class="brand-logo">
+        <img src="photos/localnest logo.svg" alt="Localnest Logo" width="32" height="32" />
+        <span>localnest</span>
+      </a>
+      <a href="index.php?page=register" class="auth-header-link">Create an Account</a>
+    </header>
 
-  <main class="auth-main">
-    <section class="auth-card" aria-labelledby="loginHeading">
-      <h1 id="loginHeading" class="auth-title">Welcome Back</h1>
-      <p class="auth-subtitle">Log in to access your dashboard</p>
+    <main class="auth-main">
+      <div class="auth-card">
+        <h1 class="auth-title">Welcome Back</h1>
+        <p class="auth-subtitle">Sign in to access your Localnest dashboard.</p>
 
-      <?php if (!empty($errors)): ?>
-        <div id="loginStatusBanner" class="status-banner status-error" role="alert" aria-live="polite">
-          <?= htmlspecialchars(implode(' ', $errors)) ?>
-        </div>
-      <?php elseif (!empty($success) || isset($_GET['logged_out'])): ?>
-        <div id="loginStatusBanner" class="status-banner status-success" role="status" aria-live="polite">
-          <?= htmlspecialchars(!empty($success) ? $success : 'You have logged out safely.') ?>
-        </div>
-      <?php else: ?>
-        <div id="loginStatusBanner" class="status-banner" role="status" aria-live="polite">
-          Enter your email and password to access your dashboard.
-        </div>
-      <?php endif; ?>
+        <?php if (isset($_GET['logged_out'])): ?>
+          <div class="status-banner status-success">You have signed out.</div>
+        <?php endif; ?>
 
-      <form id="loginForm" method="POST" action="index.php?page=login" novalidate>
-        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken ?? '') ?>" />
+        <?php if ($success !== ''): ?>
+          <div class="status-banner status-success"><?= htmlspecialchars($success) ?></div>
+        <?php endif; ?>
 
-        <div class="form-group">
-          <label for="loginEmail" class="form-label">Email Address</label>
-          <input
-            type="email"
-            id="loginEmail"
-            name="email"
-            class="form-control"
-            value="<?= htmlspecialchars($email ?? '') ?>"
-            placeholder="Enter your email address"
-            required
-          />
-        </div>
+        <?php if (!empty($errors)): ?>
+          <div class="status-banner status-error">
+            <?php foreach ($errors as $err): ?>
+              <div><?= htmlspecialchars($err) ?></div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
 
-        <div class="form-group">
-          <label for="loginPassword" class="form-label">Password</label>
-          <input
-            type="password"
-            id="loginPassword"
-            name="password"
-            class="form-control"
-            placeholder="Enter your password"
-            required
-          />
-        </div>
+        <form method="POST" action="index.php?page=login">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
 
-        <div class="auth-options-row">
-          <label class="checkbox-label">
-            <input type="checkbox" id="rememberMe" name="remember" <?= !empty($rememberMe) ? 'checked' : '' ?> />
-            <span>Remember Me</span>
-          </label>
-          <a href="index.php?page=profile-settings" id="forgotPasswordLink">Forgot Password?</a>
-        </div>
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              placeholder="name@example.com"
+              value="<?= htmlspecialchars($email) ?>"
+              required
+            />
+          </div>
 
-        <button type="submit" class="btn btn-primary btn-block">Log In</button>
-      </form>
+          <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
 
-      <p class="auth-footer-text">
-        Don't have an account? <a href="index.php?page=register">Register here</a>
-      </p>
-    </section>
-  </main>
+          <div class="auth-options-row">
+            <label class="checkbox-label">
+              <input type="checkbox" name="remember" value="1" <?= $rememberMe ? 'checked' : '' ?> />
+              <span>Remember my email</span>
+            </label>
+          </div>
 
-  <script src="js/login.js"></script>
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+
+        <p class="auth-footer-text">
+          New to Localnest? <a href="index.php?page=register">Register here</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
 </body>
 </html>

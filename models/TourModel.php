@@ -1,13 +1,5 @@
 <?php
-/**
- * ============================================================================
- * TOUR MODEL (models/TourModel.php)
- * Handles Local Tour Guide CRUD operations:
- *  - Custom Tour Bidding (Read open requests, Create bid, Delete/withdraw bid)
- *  - Tour Progress Tracker (Read active tours, Update status, Delete tour entry)
- *  - Guide Portfolio & Certificate Verification (Read & Update/Create)
- * ============================================================================
- */
+// TourModel - tour packages, custom tour requests, guide bids, progress, and portfolio
 
 class TourModel
 {
@@ -18,76 +10,97 @@ class TourModel
         $this->pdo = $pdo;
     }
 
-    /**
-     * READ: Fetch open custom tour requests from travelers.
-     */
-    public function getOpenTourRequests(): array
-    {
-        $sql = 'SELECT id, traveler_name, destination, preferred_date, group_label, budget, default_offer_price, suggested_itinerary
-                FROM tour_requests
-                ORDER BY id ASC';
-        return $this->pdo->query($sql)->fetchAll();
-    }
-
-    /**
-     * Find a single tour request by traveler name (or ID fallback).
-     */
-    public function findTourRequestByTraveler(string $travelerName): ?array
+    public function getPackagesByGuide(int $guideId): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT id, traveler_name, destination, preferred_date, group_label, budget
-             FROM tour_requests
-             WHERE traveler_name = ?
-             LIMIT 1'
+            'SELECT id, title, location, price, duration_label, status
+             FROM tour_packages WHERE guide_id = ? ORDER BY id DESC'
         );
-        $stmt->execute([$travelerName]);
-        $row = $stmt->fetch();
-        return $row ?: null;
-    }
-
-    /**
-     * READ: Fetch all bids submitted by this guide.
-     */
-    public function getBidsByGuide(int $guideId): array
-    {
-        $sql = 'SELECT id, traveler_name, destination, tour_date, proposed_price, proposed_itinerary, status
-                FROM tour_bids
-                WHERE guide_id = ?
-                ORDER BY id DESC';
-        $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$guideId]);
         return $stmt->fetchAll();
     }
 
-    /**
-     * CREATE: Submit a custom tour bid for a traveler request.
-     */
-    public function submitTourBid(
+    public function createTourPackage(
         int $guideId,
-        string $travelerName,
-        string $destination,
-        string $tourDate,
-        float $proposedPrice,
-        string $proposedItinerary
+        string $guideName,
+        string $title,
+        string $location,
+        float $price,
+        string $durationLabel
     ): int {
-        $sql = 'INSERT INTO tour_bids (guide_id, traveler_name, destination, tour_date, proposed_price, proposed_itinerary, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?)';
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([
-            $guideId,
-            $travelerName,
-            $destination,
-            $tourDate,
-            $proposedPrice,
-            $proposedItinerary,
-            'Pending',
-        ]);
+        $stmt = $this->pdo->prepare(
+            "INSERT INTO tour_packages (guide_id, title, location, price, duration_label, status)
+             VALUES (?, ?, ?, ?, ?, 'Pending')"
+        );
+        $stmt->execute([$guideId, $title, $location, $price, $durationLabel]);
+        $pkgId = (int) $this->pdo->lastInsertId();
+
+        $ver = $this->pdo->prepare(
+            "INSERT INTO verifications (submission_type, item_title, submitted_by, related_type, related_id)
+             VALUES ('Tour Package', ?, ?, 'tour', ?)"
+        );
+        $ver->execute([$title, $guideName, $pkgId]);
+
+        return $pkgId;
+    }
+
+    public function createTourRequest(
+        int $travelerId,
+        string $destination,
+        string $preferredDate,
+        int $groupSize,
+        float $budget,
+        string $notes
+    ): int {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO tour_requests (traveler_id, destination, preferred_date, group_size, budget, notes)
+             VALUES (?, ?, ?, ?, ?, ?)'
+        );
+        $stmt->execute([$travelerId, $destination, $preferredDate, $groupSize, $budget, $notes]);
         return (int) $this->pdo->lastInsertId();
     }
 
-    /**
-     * DELETE: Withdraw (delete) a submitted bid owned by this guide.
-     */
+    public function getOpenTourRequests(): array
+    {
+        $sql = 'SELECT tr.id, tr.destination, tr.preferred_date, tr.group_size, tr.budget, tr.notes,
+                       u.full_name AS traveler_name
+                FROM tour_requests tr
+                JOIN users u ON u.id = tr.traveler_id
+                ORDER BY tr.id DESC';
+        return $this->pdo->query($sql)->fetchAll();
+    }
+
+    public function getBidsByGuide(int $guideId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT tb.id, tb.proposed_price, tb.status,
+                    tr.destination, tr.preferred_date, u.full_name AS traveler_name
+             FROM tour_bids tb
+             JOIN tour_requests tr ON tr.id = tb.request_id
+             JOIN users u ON u.id = tr.traveler_id
+             WHERE tb.guide_id = ?
+             ORDER BY tb.id DESC'
+        );
+        $stmt->execute([$guideId]);
+        return $stmt->fetchAll();
+    }
+
+    public function submitTourBid(int $requestId, int $guideId, float $proposedPrice, string $proposedItinerary): bool
+    {
+        $check = $this->pdo->prepare('SELECT id FROM tour_requests WHERE id = ? LIMIT 1');
+        $check->execute([$requestId]);
+        if (!$check->fetch()) {
+            return false;
+        }
+
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO tour_bids (request_id, guide_id, proposed_price, proposed_itinerary)
+             VALUES (?, ?, ?, ?)'
+        );
+        $stmt->execute([$requestId, $guideId, $proposedPrice, $proposedItinerary]);
+        return true;
+    }
+
     public function withdrawTourBid(int $bidId, int $guideId): bool
     {
         $stmt = $this->pdo->prepare('DELETE FROM tour_bids WHERE id = ? AND guide_id = ?');
@@ -95,23 +108,16 @@ class TourModel
         return $stmt->rowCount() > 0;
     }
 
-    /**
-     * READ: Fetch assigned tours in the Tour Progress Tracker for this guide.
-     */
     public function getTourProgressByGuide(int $guideId): array
     {
-        $sql = 'SELECT id, tour_title, traveler_name, tour_date, status
-                FROM tour_progress
-                WHERE guide_id = ?
-                ORDER BY id ASC';
-        $stmt = $this->pdo->prepare($sql);
+        $stmt = $this->pdo->prepare(
+            'SELECT id, traveler_name, tour_title, tour_date, status
+             FROM tour_progress WHERE guide_id = ? ORDER BY id DESC'
+        );
         $stmt->execute([$guideId]);
         return $stmt->fetchAll();
     }
 
-    /**
-     * UPDATE: Update a tour's progress status (Scheduled / In Progress / Completed).
-     */
     public function updateTourProgress(int $progressId, int $guideId, string $status): bool
     {
         $stmt = $this->pdo->prepare(
@@ -121,100 +127,51 @@ class TourModel
         return $stmt->rowCount() > 0;
     }
 
-    /**
-     * DELETE: Remove a tour entry from the Tour Progress Tracker.
-     */
-    public function deleteTourProgress(int $progressId, int $guideId): bool
-    {
-        $stmt = $this->pdo->prepare('DELETE FROM tour_progress WHERE id = ? AND guide_id = ?');
-        $stmt->execute([$progressId, $guideId]);
-        return $stmt->rowCount() > 0;
-    }
-
-    /**
-     * READ: Get the guide's portfolio & verification record.
-     */
     public function getPortfolioByGuide(int $guideId): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT guiding_experience, photo_count, certificate_name, certificate_path, verification_status
-             FROM guide_portfolios
-             WHERE guide_id = ?
-             LIMIT 1'
+            'SELECT guiding_experience, certificate_path, verification_status
+             FROM guide_portfolios WHERE guide_id = ? LIMIT 1'
         );
         $stmt->execute([$guideId]);
-        $row = $stmt->fetch();
-        if ($row) {
-            return $row;
-        }
-
-        return [
+        return $stmt->fetch() ?: [
             'guiding_experience'  => '',
-            'photo_count'         => 0,
-            'certificate_name'    => 'No file chosen',
             'certificate_path'    => null,
             'verification_status' => 'Pending',
         ];
     }
 
-    /**
-     * CREATE / UPDATE: Save guide portfolio experience, uploaded tour photo count,
-     * and tourism certificate, and queue an Admin verification submission.
-     */
     public function saveGuidePortfolio(
         int $guideId,
         string $guideName,
         string $experience,
-        ?int $newPhotoCount,
-        ?string $certName,
         ?string $certPath
     ): void {
         $existing = $this->getPortfolioByGuide($guideId);
-        $finalPhotoCount = ($newPhotoCount !== null && $newPhotoCount > 0)
-            ? $newPhotoCount
-            : (int) $existing['photo_count'];
-        $finalCertName = ($certName !== null && $certName !== '')
-            ? $certName
-            : (string) $existing['certificate_name'];
-        $finalCertPath = ($certPath !== null && $certPath !== '')
-            ? $certPath
-            : $existing['certificate_path'];
+        $finalPath = $certPath ?: $existing['certificate_path'];
 
-        $checkStmt = $this->pdo->prepare('SELECT id FROM guide_portfolios WHERE guide_id = ? LIMIT 1');
-        $checkStmt->execute([$guideId]);
+        $check = $this->pdo->prepare('SELECT id FROM guide_portfolios WHERE guide_id = ? LIMIT 1');
+        $check->execute([$guideId]);
 
-        if ($checkStmt->fetch()) {
+        if ($check->fetch()) {
             $upd = $this->pdo->prepare(
-                'UPDATE guide_portfolios
-                 SET guiding_experience = ?, photo_count = ?, certificate_name = ?, certificate_path = ?, verification_status = ?
-                 WHERE guide_id = ?'
+                "UPDATE guide_portfolios
+                 SET guiding_experience = ?, certificate_path = ?, verification_status = 'Pending'
+                 WHERE guide_id = ?"
             );
-            $upd->execute([$experience, $finalPhotoCount, $finalCertName, $finalCertPath, 'Pending', $guideId]);
+            $upd->execute([$experience, $finalPath, $guideId]);
         } else {
             $ins = $this->pdo->prepare(
-                'INSERT INTO guide_portfolios (guide_id, guiding_experience, photo_count, certificate_name, certificate_path, verification_status)
-                 VALUES (?, ?, ?, ?, ?, ?)'
+                "INSERT INTO guide_portfolios (guide_id, guiding_experience, certificate_path, verification_status)
+                 VALUES (?, ?, ?, 'Pending')"
             );
-            $ins->execute([$guideId, $experience, $finalPhotoCount, $finalCertName, $finalCertPath, 'Pending']);
+            $ins->execute([$guideId, $experience, $finalPath]);
         }
 
-        // Queue verification submission for Admin
-        $summary = $finalCertName . ' · ' . $finalPhotoCount . ' photos';
-        $verStmt = $this->pdo->prepare(
-            'INSERT INTO verifications
-             (submission_type, item_title, submitted_by, submitted_date, preview_label, file_summary, preview_file_path, related_guide_id, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        $ver = $this->pdo->prepare(
+            "INSERT INTO verifications (submission_type, item_title, submitted_by, file_path, related_type, related_id)
+             VALUES ('Guide Certificate', 'Tourism Certificate', ?, ?, 'guide', ?)"
         );
-        $verStmt->execute([
-            'Guide Certificate',
-            'Guide Portfolio & Certificate',
-            $guideName,
-            date('M j, Y'),
-            'View certificate',
-            $summary,
-            $finalCertPath,
-            $guideId,
-            'Pending',
-        ]);
+        $ver->execute([$guideName, $finalPath, $guideId]);
     }
 }

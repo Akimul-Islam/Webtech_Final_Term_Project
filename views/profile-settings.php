@@ -3,122 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Account &amp; Profile Settings — Localnest</title>
+  <title>Profile &amp; Settings — Localnest</title>
+  <link rel="stylesheet" href="css/common.css" />
   <link rel="stylesheet" href="css/profile-settings.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
-<body data-page="profile">
+<body>
 
   <div class="app-shell">
     <aside class="sidebar">
       <div class="sidebar-brand">
         <a href="index.php?page=home" class="brand-logo">
-          <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
+          <img src="photos/localnest logo.svg" alt="Localnest Logo" width="32" height="32" />
           <span>localnest</span>
         </a>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Profile Sidebar Navigation">
-        <a href="index.php?page=<?= htmlspecialchars($dashboardPage ?? 'traveler-dashboard') ?>" id="backToDashboardLink" class="sidebar-link">
-          <i class="fa-solid fa-arrow-left"></i>
-          <span>Back to Dashboard</span>
+      <nav class="sidebar-nav">
+        <a href="index.php?page=<?= htmlspecialchars($dashboardPage) ?>" class="sidebar-link">
+          <i class="fa-solid fa-gauge"></i> My Dashboard
         </a>
-
         <a href="index.php?page=profile-settings" class="sidebar-link active">
-          <i class="fa-regular fa-user"></i>
-          <span>Profile Settings</span>
+          <i class="fa-solid fa-user-gear"></i> Profile &amp; Settings
+        </a>
+        <a href="index.php?page=home" class="sidebar-link">
+          <i class="fa-solid fa-globe"></i> Public Homepage
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="index.php?page=logout" id="logoutBtn" class="sidebar-link">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span>Logout</span>
+        <a href="index.php?page=logout" class="sidebar-link">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
         </a>
       </div>
     </aside>
 
     <div class="main-wrapper">
       <header class="topbar">
-        <div class="topbar-title">Profile Settings</div>
+        <span class="topbar-title">Account &amp; Profile Settings</span>
         <div class="topbar-user">
-          <span id="topbarUserName" class="topbar-user-name"><?= htmlspecialchars($user['full_name']) ?></span>
-          <span id="topbarUserRole" class="badge badge-role">Role: <?= htmlspecialchars($user['role']) ?></span>
-          <div id="topbarAvatar" class="avatar-circle">
-            <?php if (!empty($user['profile_photo'])): ?>
-              <img src="<?= htmlspecialchars($user['profile_photo']) ?>" alt="Profile Photo" class="avatar-img" />
-            <?php else: ?>
-              <?= htmlspecialchars($initials) ?>
-            <?php endif; ?>
-          </div>
+          <span class="badge badge-role"><?= htmlspecialchars($user['role']) ?></span>
+          <span class="topbar-user-name"><?= htmlspecialchars($user['full_name']) ?></span>
+          <span class="avatar-circle"><?= htmlspecialchars($initials) ?></span>
         </div>
       </header>
 
       <main class="dashboard-content">
-        <div class="page-header">
-          <h1 class="page-title">Account &amp; Profile Settings</h1>
-          <p class="page-subtitle">
-            Manage your personal information and keep your account secure.
-          </p>
+        <div>
+          <h1 class="page-title">Account Settings</h1>
+          <p class="page-subtitle">Update your contact details or change your password.</p>
         </div>
 
         <div class="grid-2-col">
-          <section class="card" aria-labelledby="manageProfileHeading">
+          <section class="card">
             <div class="card-header">
               <div>
-                <h2 id="manageProfileHeading" class="card-title">Manage Profile Information</h2>
-                <p class="card-subtitle">Keep your profile and contact details up to date.</p>
+                <h2 class="card-title">Contact Information</h2>
+                <p class="card-subtitle">Keep your name, email, and phone number up to date.</p>
               </div>
+              <span class="avatar-circle"><?= htmlspecialchars($initials) ?></span>
             </div>
 
-            <?php if (!empty($profileErrors)): ?>
-              <div id="profileStatusBanner" class="status-banner status-error" role="alert">
-                <?= htmlspecialchars(implode(' ', $profileErrors)) ?>
-              </div>
-            <?php elseif (!empty($profileSuccess)): ?>
-              <div id="profileStatusBanner" class="status-banner status-success" role="status">
-                <?= htmlspecialchars($profileSuccess) ?>
-              </div>
-            <?php else: ?>
-              <div id="profileStatusBanner" class="status-banner is-hidden" role="status"></div>
+            <?php if ($profileSuccess !== ''): ?>
+              <div class="status-banner status-success profile-card-banner"><?= htmlspecialchars($profileSuccess) ?></div>
             <?php endif; ?>
 
-            <form id="profileInfoForm" method="POST" action="index.php?page=profile-settings" enctype="multipart/form-data" novalidate>
-              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken ?? '') ?>" />
-              <input type="hidden" name="form_type" value="profile_info" />
-              <div class="photo-upload-row">
-                <div id="profilePreviewAvatar" class="avatar-circle avatar-lg">
-                  <?php if (!empty($user['profile_photo'])): ?>
-                    <img src="<?= htmlspecialchars($user['profile_photo']) ?>" alt="Profile Photo" class="avatar-img" />
-                  <?php else: ?>
-                    <?= htmlspecialchars($initials) ?>
-                  <?php endif; ?>
-                </div>
-                <div>
-                  <div class="photo-upload-actions">
-                    <label for="profilePhotoInput" class="btn btn-outline btn-upload-photo">
-                      Upload New Photo
-                    </label>
-                    <input
-                      type="file"
-                      id="profilePhotoInput"
-                      name="profile_photo"
-                      accept="image/jpeg,image/png"
-                      class="is-hidden"
-                    />
-                    <span id="profilePhotoFileName" class="file-input-name">
-                      <?= !empty($user['profile_photo']) ? htmlspecialchars(basename($user['profile_photo'])) : 'No file chosen' ?>
-                    </span>
-                  </div>
-                  <span class="form-hint form-hint-flush">JPG or PNG, up to 2 MB.</span>
-                </div>
+            <?php if (!empty($profileErrors)): ?>
+              <div class="status-banner status-error profile-card-banner">
+                <?php foreach ($profileErrors as $err): ?>
+                  <div><?= htmlspecialchars($err) ?></div>
+                <?php endforeach; ?>
               </div>
+            <?php endif; ?>
+
+            <form method="POST" action="index.php?page=profile-settings">
+              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+              <input type="hidden" name="form_type" value="profile_info" />
 
               <div class="form-group">
-                <label for="profileFullName" class="form-label">Full Name</label>
+                <label for="full_name" class="form-label">Full Name</label>
                 <input
                   type="text"
-                  id="profileFullName"
+                  id="full_name"
                   name="full_name"
                   class="form-control"
                   value="<?= htmlspecialchars($user['full_name']) ?>"
@@ -127,10 +93,10 @@
               </div>
 
               <div class="form-group">
-                <label for="profileEmail" class="form-label">Email Address</label>
+                <label for="email" class="form-label">Email Address</label>
                 <input
                   type="email"
-                  id="profileEmail"
+                  id="email"
                   name="email"
                   class="form-control"
                   value="<?= htmlspecialchars($user['email']) ?>"
@@ -138,11 +104,11 @@
                 />
               </div>
 
-              <div class="form-group form-group-last">
-                <label for="profilePhone" class="form-label">Phone Number</label>
+              <div class="form-group">
+                <label for="phone" class="form-label">Phone Number</label>
                 <input
-                  type="tel"
-                  id="profilePhone"
+                  type="text"
+                  id="phone"
                   name="phone"
                   class="form-control"
                   value="<?= htmlspecialchars($user['phone']) ?>"
@@ -150,68 +116,47 @@
                 />
               </div>
 
-              <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+              <button type="submit" class="btn btn-primary">Save Profile</button>
             </form>
           </section>
 
-          <section class="card" aria-labelledby="changePasswordHeading">
+          <section class="card">
             <div class="card-header">
               <div>
-                <h2 id="changePasswordHeading" class="card-title">Change / Reset Password</h2>
-                <p class="card-subtitle">Choose a strong password to protect your account.</p>
+                <h2 class="card-title">Change Password</h2>
+                <p class="card-subtitle">Use at least 8 characters for your new password.</p>
               </div>
             </div>
 
-            <?php if (!empty($passwordErrors)): ?>
-              <div id="passwordStatusBanner" class="status-banner status-error" role="alert">
-                <?= htmlspecialchars(implode(' ', $passwordErrors)) ?>
-              </div>
-            <?php elseif (!empty($passwordSuccess)): ?>
-              <div id="passwordStatusBanner" class="status-banner status-success" role="status">
-                <?= htmlspecialchars($passwordSuccess) ?>
-              </div>
-            <?php else: ?>
-              <div id="passwordStatusBanner" class="status-banner is-hidden" role="status"></div>
+            <?php if ($passwordSuccess !== ''): ?>
+              <div class="status-banner status-success profile-card-banner"><?= htmlspecialchars($passwordSuccess) ?></div>
             <?php endif; ?>
 
-            <form id="changePasswordForm" method="POST" action="index.php?page=profile-settings" novalidate>
-              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken ?? '') ?>" />
+            <?php if (!empty($passwordErrors)): ?>
+              <div class="status-banner status-error profile-card-banner">
+                <?php foreach ($passwordErrors as $err): ?>
+                  <div><?= htmlspecialchars($err) ?></div>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+
+            <form method="POST" action="index.php?page=profile-settings">
+              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
               <input type="hidden" name="form_type" value="change_password" />
+
               <div class="form-group">
-                <label for="currentPassword" class="form-label">Current Password</label>
-                <input
-                  type="password"
-                  id="currentPassword"
-                  name="current_password"
-                  class="form-control"
-                  placeholder="Enter your current password"
-                  required
-                />
+                <label for="current_password" class="form-label">Current Password</label>
+                <input type="password" id="current_password" name="current_password" class="form-control" required />
               </div>
 
               <div class="form-group">
-                <label for="newPassword" class="form-label">New Password</label>
-                <input
-                  type="password"
-                  id="newPassword"
-                  name="new_password"
-                  class="form-control"
-                  placeholder="Enter a new password"
-                  required
-                />
-                <span class="form-hint">Use at least 8 characters.</span>
+                <label for="new_password" class="form-label">New Password</label>
+                <input type="password" id="new_password" name="new_password" class="form-control" required />
               </div>
 
-              <div class="form-group form-group-last">
-                <label for="confirmNewPassword" class="form-label">Confirm New Password</label>
-                <input
-                  type="password"
-                  id="confirmNewPassword"
-                  name="confirm_new_password"
-                  class="form-control"
-                  placeholder="Re-enter your new password"
-                  required
-                />
+              <div class="form-group">
+                <label for="confirm_new_password" class="form-label">Confirm New Password</label>
+                <input type="password" id="confirm_new_password" name="confirm_new_password" class="form-control" required />
               </div>
 
               <button type="submit" class="btn btn-primary">Update Password</button>
@@ -222,6 +167,5 @@
     </div>
   </div>
 
-  <script src="js/profile-settings.js"></script>
 </body>
 </html>

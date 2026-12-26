@@ -1,54 +1,24 @@
-/**
- * Admin Panel script (js/admin-dashboard.js)
- * 1. Live commission calculation preview as the Admin types a percentage.
- * 2. Clicking a dispute row navigates to that dispute's detail & saved chat view.
- * 3. Document preview helper for submissions without a direct uploaded file URL.
- */
-const commissionInput = document.getElementById('commissionRateInput');
-const previewText = document.getElementById('commissionPreviewText');
+// Admin Dashboard - live commission breakdown preview on a ৳2,000 example booking
 
-function calculateCommissionPreview() {
-  if (!commissionInput || !previewText) return;
-  const rate = parseFloat(commissionInput.value) || 0;
-  const exampleBooking = 2000;
+document.addEventListener('DOMContentLoaded', function () {
+  var rateInput = document.getElementById('commissionRateInput');
+  var feePreview = document.getElementById('exampleFeePreview');
+  var netPreview = document.getElementById('exampleNetPreview');
 
-  const platformFee = (exampleBooking * rate) / 100;
-  const netEarnings = exampleBooking - platformFee;
+  if (!rateInput) {
+    return;
+  }
 
-  previewText.textContent =
-    'Example ৳2,000 Booking → Platform Fee: ৳' +
-    platformFee +
-    ' | Host/Guide Net Earnings: ৳' +
-    netEarnings;
-}
+  rateInput.addEventListener('input', function () {
+    var rate = Math.min(50, Math.max(0, parseFloat(rateInput.value) || 0));
+    var fee = (2000 * rate) / 100;
+    var net = 2000 - fee;
 
-if (commissionInput) {
-  commissionInput.addEventListener('input', calculateCommissionPreview);
-}
-
-const disputeRows = document.querySelectorAll('#disputesTableBody tr.row-clickable');
-for (let i = 0; i < disputeRows.length; i++) {
-  disputeRows[i].addEventListener('click', function (event) {
-    // Do not hijack clicks on the Delete button form inside the row
-    if (event.target.closest('form') || event.target.closest('button')) {
-      return;
+    if (feePreview) {
+      feePreview.textContent = '৳' + fee.toFixed(2);
     }
-    const disputeDbId = disputeRows[i].getAttribute('data-dispute-db-id');
-    if (disputeDbId) {
-      window.location.href = 'index.php?page=admin-dashboard&dispute_id=' + disputeDbId + '#disputesCard';
+    if (netPreview) {
+      netPreview.textContent = '৳' + net.toFixed(2);
     }
   });
-}
-
-const previewLinks = document.querySelectorAll('.preview-doc-link[data-doc-summary]');
-for (let i = 0; i < previewLinks.length; i++) {
-  previewLinks[i].addEventListener('click', function (event) {
-    const href = previewLinks[i].getAttribute('href');
-    if (!href || href === '#') {
-      event.preventDefault();
-      const title = previewLinks[i].getAttribute('data-doc-title') || 'Submission Preview';
-      const summary = previewLinks[i].getAttribute('data-doc-summary') || '';
-      alert(title + '\n\n' + summary);
-    }
-  });
-}
+});

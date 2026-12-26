@@ -4,567 +4,347 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Homestay Host Dashboard — Localnest</title>
+  <link rel="stylesheet" href="css/common.css" />
   <link rel="stylesheet" href="css/host-dashboard.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
-<body data-page="host-dashboard">
+<body>
 
   <div class="app-shell">
-
     <aside class="sidebar">
       <div class="sidebar-brand">
         <a href="index.php?page=home" class="brand-logo">
-          <img src="photos/localnest logo.svg" alt="Localnest Logo" width="36" height="36" />
+          <img src="photos/localnest logo.svg" alt="Localnest Logo" width="32" height="32" />
           <span>localnest</span>
         </a>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Host Sidebar Navigation">
-        <a href="index.php?page=host-dashboard" class="sidebar-link active">
-          <i class="fa-solid fa-table-cells-large"></i>
-          <span>Dashboard</span>
+      <nav class="sidebar-nav">
+        <a href="#myListingsCard" class="sidebar-link active">
+          <i class="fa-solid fa-house"></i> Homestay Listings
         </a>
-
-        <a href="#myListingsCard" class="sidebar-link">
-          <i class="fa-solid fa-house"></i>
-          <span>My Listings</span>
-        </a>
-
         <a href="#seasonalPricingCard" class="sidebar-link">
-          <i class="fa-regular fa-calendar"></i>
-          <span>Seasonal Pricing</span>
+          <i class="fa-solid fa-calendar-days"></i> Seasonal Pricing
         </a>
-
         <a href="#bookingManagementCard" class="sidebar-link">
-          <i class="fa-regular fa-file-lines"></i>
-          <span>Booking Requests</span>
+          <i class="fa-solid fa-clipboard-check"></i> Booking Requests
         </a>
-
         <a href="#ajaxNegotiationCard" class="sidebar-link">
-          <i class="fa-regular fa-comment"></i>
-          <span>Messages</span>
+          <i class="fa-solid fa-comments"></i> Messages &amp; Offers
         </a>
-
+        <a href="index.php?page=home" class="sidebar-link">
+          <i class="fa-solid fa-globe"></i> Public Homepage
+        </a>
         <a href="index.php?page=profile-settings" class="sidebar-link">
-          <i class="fa-solid fa-gear"></i>
-          <span>Profile Settings</span>
+          <i class="fa-solid fa-user-gear"></i> Profile &amp; Settings
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="index.php?page=logout" id="logoutBtn" class="sidebar-link">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span>Logout</span>
+        <a href="index.php?page=logout" class="sidebar-link">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
         </a>
       </div>
     </aside>
 
     <div class="main-wrapper">
       <header class="topbar">
-        <div class="topbar-title">Dashboard</div>
+        <span class="topbar-title">Homestay Host Workspace</span>
         <div class="topbar-user">
+          <span class="badge badge-role">Host</span>
           <span class="topbar-user-name"><?= htmlspecialchars($host['full_name']) ?></span>
-          <span class="badge badge-role">Role: Homestay Host</span>
-          <div class="avatar-circle">
-            <?php if (!empty($host['profile_photo'])): ?>
-              <img src="<?= htmlspecialchars($host['profile_photo']) ?>" alt="Avatar" class="avatar-img" />
-            <?php else: ?>
-              <?= htmlspecialchars($initials) ?>
-            <?php endif; ?>
-          </div>
+          <span class="avatar-circle"><?= htmlspecialchars($initials) ?></span>
         </div>
       </header>
 
       <main class="dashboard-content">
-        <div class="page-header">
-          <h1 class="page-title">Homestay Host Dashboard</h1>
-          <p class="page-subtitle">
-            Welcome back, <?= htmlspecialchars($firstName) ?>. Track your earnings, upload place photos, set seasonal rates, and manage booking requests.
-          </p>
+        <div>
+          <h1 class="page-title">Host Dashboard</h1>
+          <p class="page-subtitle">Publish homestays with photos, set seasonal rates, manage bookings, and settle traveler offers.</p>
+
+          <div class="grid-3-kpi">
+            <div class="kpi-card">
+              <div class="kpi-label">Confirmed Stays</div>
+              <div class="kpi-value"><?= (int) $earningsSummary['confirmed_count'] ?></div>
+              <div class="kpi-subtext">Real confirmed bookings</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Gross Booking Revenue</div>
+              <div class="kpi-value">৳<?= number_format((float) $earningsSummary['gross_earnings'], 2) ?></div>
+              <div class="kpi-subtext">Platform fee (<?= htmlspecialchars((string) $commissionRate) ?>%): ৳<?= number_format((float) $earningsSummary['commission_amt'], 2) ?></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Net Host Income</div>
+              <div class="kpi-value kpi-value-blue">৳<?= number_format((float) $earningsSummary['net_income'], 2) ?></div>
+              <div class="kpi-subtext">After platform commission</div>
+            </div>
+          </div>
         </div>
 
+        <?php if ($success !== ''): ?>
+          <div class="status-banner status-success"><?= htmlspecialchars($success) ?></div>
+        <?php endif; ?>
+
         <?php if (!empty($errors)): ?>
-          <div class="status-banner status-error" role="alert">
-            <?= htmlspecialchars(implode(' ', $errors)) ?>
-          </div>
-        <?php elseif (!empty($success)): ?>
-          <div class="status-banner status-success" role="status">
-            <?= htmlspecialchars($success) ?>
+          <div class="status-banner status-error">
+            <?php foreach ($errors as $err): ?>
+              <div><?= htmlspecialchars($err) ?></div>
+            <?php endforeach; ?>
           </div>
         <?php endif; ?>
 
-        <section aria-labelledby="analyticsHeading" class="analytics-section">
-          <div class="analytics-header">
-            <h2 id="analyticsHeading" class="card-title">
-              Earnings &amp; Booking Analytics
-            </h2>
-            <span class="card-meta-right">Live MySQL Summary &middot; BDT (&#2547;)</span>
-          </div>
-          <div class="grid-3-kpi">
-            <div class="kpi-card">
-              <div class="kpi-label">Confirmed Bookings This Month</div>
-              <div id="kpiConfirmedCount" class="kpi-value"><?= (int) $earningsSummary['confirmed_count'] ?></div>
-              <div class="kpi-subtext">October 2026 &middot; to date</div>
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-label">Estimated Gross Earnings (&#2547;)</div>
-              <div id="kpiGrossEarnings" class="kpi-value"><?= number_format($earningsSummary['gross_earnings'], 2) ?></div>
-              <div class="kpi-subtext">Confirmed bookings only</div>
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-label">Net Income After Commission (&#2547;)</div>
-              <div id="kpiNetIncome" class="kpi-value kpi-value-blue"><?= number_format($earningsSummary['net_income'], 2) ?></div>
-              <div id="kpiCommissionSubtext" class="kpi-subtext">
-                &#2547;<?= number_format($earningsSummary['commission_amt'], 2) ?> estimated commission (<?= htmlspecialchars((string) $commissionRate) ?>%)
-              </div>
-            </div>
-          </div>
-
-          <div class="card income-summary-card">
-            <h3 class="income-summary-title">
-              Monthly income summary
-            </h3>
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Month</th>
-                    <th class="text-right">Confirmed bookings</th>
-                    <th class="text-right">Est. gross (&#2547;)</th>
-                    <th class="text-right">Commission &middot; <?= htmlspecialchars((string) $commissionRate) ?>% (&#2547;)</th>
-                    <th class="text-right">Est. net (&#2547;)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="row-current-month">October 2026 &middot; current</td>
-                    <td id="octBookingsCell" class="text-right fw-bold"><?= (int) $earningsSummary['confirmed_count'] ?></td>
-                    <td id="octGrossCell" class="text-right fw-bold"><?= number_format($earningsSummary['gross_earnings'], 2) ?></td>
-                    <td id="octCommCell" class="text-right fw-bold"><?= number_format($earningsSummary['commission_amt'], 2) ?></td>
-                    <td id="octNetCell" class="text-right fw-bold"><?= number_format($earningsSummary['net_income'], 2) ?></td>
-                  </tr>
-                  <tr>
-                    <td>September 2026</td>
-                    <td class="text-right">16</td>
-                    <td class="text-right">38,400.00</td>
-                    <td class="text-right">3,840.00</td>
-                    <td class="text-right">34,560.00</td>
-                  </tr>
-                  <tr>
-                    <td>August 2026</td>
-                    <td class="text-right">14</td>
-                    <td class="text-right">33,600.00</td>
-                    <td class="text-right">3,360.00</td>
-                    <td class="text-right">30,240.00</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <p class="form-hint mb-18">
-            Estimates apply the active <?= htmlspecialchars((string) $commissionRate) ?>% Localnest commission rate set by Admin: net = gross &minus; commission.
-          </p>
-        </section>
-
-        <section id="myListingsCard" class="card" aria-labelledby="myListingsHeading">
-          <div class="section-subrow">
+        <section id="myListingsCard" class="card">
+          <div class="card-header">
             <div>
-              <h2 id="myListingsHeading" class="card-title">My Homestay Listings &amp; Place Photos</h2>
-              <p class="card-subtitle">Add a new homestay property, upload place photos for Admin verification, update nightly rates, or remove old listings.</p>
+              <h2 class="card-title">Homestay Listings &amp; Place Photo Upload</h2>
+              <p class="card-subtitle">New homestays go to Admin for verification before appearing on the public homepage.</p>
             </div>
-            <span id="hostListingCount" class="card-meta-right">
-              <?= count($hostListings) ?> <?= count($hostListings) === 1 ? 'listing' : 'listings' ?>
-            </span>
+            <span class="card-meta-right"><?= count($hostListings) ?> listing(s)</span>
           </div>
 
           <div class="listing-grid-layout">
-            <form id="addHomestayListingForm" method="POST" action="index.php?page=host-dashboard" enctype="multipart/form-data" novalidate>
+            <form method="POST" action="index.php?page=host-dashboard" enctype="multipart/form-data">
               <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
               <input type="hidden" name="form_type" value="add_homestay_listing" />
 
               <div class="form-group">
-                <label for="homestayTitleInput" class="form-label">Homestay Title</label>
-                <input
-                  type="text"
-                  id="homestayTitleInput"
-                  name="homestay_title"
-                  class="form-control"
-                  value="<?= htmlspecialchars($stickyListing['title']) ?>"
-                  placeholder="e.g., Paharpur Heritage Cottage"
-                  required
-                />
+                <label for="homestay_title" class="form-label">Homestay Title</label>
+                <input type="text" id="homestay_title" name="homestay_title" class="form-control" placeholder="e.g. Tea Valley Eco Cottage" required />
               </div>
 
               <div class="form-row-2">
                 <div class="form-group">
-                  <label for="homestayLocationInput" class="form-label">Location</label>
-                  <input
-                    type="text"
-                    id="homestayLocationInput"
-                    name="homestay_location"
-                    class="form-control"
-                    value="<?= htmlspecialchars($stickyListing['location']) ?>"
-                    placeholder="e.g., Srimangal, Sylhet"
-                    required
-                  />
+                  <label for="homestay_location" class="form-label">Location</label>
+                  <input type="text" id="homestay_location" name="homestay_location" class="form-control" placeholder="e.g. Sreemangal, Sylhet" required />
                 </div>
 
                 <div class="form-group">
-                  <label for="homestayBasePriceInput" class="form-label">Base Price / Night (&#2547;)</label>
-                  <input
-                    type="number"
-                    id="homestayBasePriceInput"
-                    name="base_price"
-                    class="form-control"
-                    value="<?= htmlspecialchars($stickyListing['base_price']) ?>"
-                    min="500"
-                    step="100"
-                    required
-                  />
+                  <label for="base_price" class="form-label">Price / Night (৳)</label>
+                  <input type="number" id="base_price" name="base_price" class="form-control" min="500" max="50000" placeholder="2200" required />
                 </div>
               </div>
-
-              <div class="form-group mb-6">
-                <label class="form-label">Upload Homestay Place Photos (JPG/PNG)</label>
-                <div class="file-input-box">
-                  <label for="homestayPhotosInput" class="file-input-btn">Choose photos</label>
-                  <input
-                    type="file"
-                    id="homestayPhotosInput"
-                    name="homestay_photos[]"
-                    accept="image/jpeg,image/png"
-                    multiple
-                    class="is-hidden"
-                  />
-                  <span id="homestayPhotosFileName" class="file-input-name">No photos chosen</span>
-                </div>
-              </div>
-              <span class="form-hint mb-14">Upload clear photos of bedrooms, exterior, and surroundings (max 5 MB per photo).</span>
 
               <div class="form-group">
-                <label for="homestayDescInput" class="form-label">Property Description</label>
-                <textarea
-                  id="homestayDescInput"
-                  name="homestay_description"
-                  class="form-control"
-                  placeholder="Describe rooms, amenities, and nearby local attractions..."
-                  required
-                ><?= htmlspecialchars($stickyListing['description']) ?></textarea>
+                <label for="homestay_photo" class="form-label">Homestay Photo (JPG or PNG)</label>
+                <input type="file" id="homestay_photo" name="homestay_photo" class="form-control" accept="image/jpeg,image/png" required />
               </div>
 
-              <button type="submit" class="btn btn-primary">Submit Listing &amp; Photos</button>
-              <span id="homestayListingFeedback" class="form-hint mt-8">
-                New listings are sent to the Admin for photo verification before publishing on the Homepage.
-              </span>
+              <div class="form-group">
+                <label for="homestay_description" class="form-label">Description</label>
+                <textarea id="homestay_description" name="homestay_description" class="form-control" placeholder="Rooms, amenities, and nearby attractions..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">Submit Homestay Listing</button>
             </form>
 
-            <div>
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Property</th>
+                    <th>Base Price</th>
+                    <th>Photo</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php if (empty($hostListings)): ?>
                     <tr>
-                      <th>Homestay &amp; Location</th>
-                      <th>Base Rate (Update)</th>
-                      <th>Photos</th>
-                      <th>Status</th>
-                      <th>Actions</th>
+                      <td colspan="5">No homestay listings added yet.</td>
                     </tr>
-                  </thead>
-                  <tbody id="hostListingsTableBody">
-                    <?php if (empty($hostListings)): ?>
+                  <?php else: ?>
+                    <?php foreach ($hostListings as $hl): ?>
+                      <?php
+                        $badgeClass = 'badge-pending';
+                        if ($hl['status'] === 'Approved') {
+                            $badgeClass = 'badge-approved';
+                        } elseif ($hl['status'] === 'Rejected') {
+                            $badgeClass = 'badge-rejected';
+                        }
+                      ?>
                       <tr>
-                        <td colspan="5">No homestay listings yet. Submit your first property and place photos on the left.</td>
+                        <td>
+                          <span class="cell-primary"><?= htmlspecialchars($hl['title']) ?></span>
+                          <span class="cell-secondary"><?= htmlspecialchars($hl['location']) ?></span>
+                        </td>
+                        <td>৳<?= number_format((float) $hl['base_price'], 0) ?> / night</td>
+                        <td>
+                          <?php if (!empty($hl['photo_path'])): ?>
+                            <a href="<?= htmlspecialchars($hl['photo_path']) ?>" target="_blank">View Photo</a>
+                          <?php else: ?>
+                            None
+                          <?php endif; ?>
+                        </td>
+                        <td><span class="badge <?= $badgeClass ?>"><?= htmlspecialchars($hl['status']) ?></span></td>
+                        <td>
+                          <form method="POST" action="index.php?page=host-dashboard" class="inline-form">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                            <input type="hidden" name="form_type" value="delete_listing" />
+                            <input type="hidden" name="listing_id" value="<?= (int) $hl['id'] ?>" />
+                            <button type="submit" class="btn btn-remove">Delete</button>
+                          </form>
+                        </td>
                       </tr>
-                    <?php else: ?>
-                      <?php foreach ($hostListings as $listing): ?>
-                        <?php
-                          $badgeClass = 'badge-pending';
-                          if ($listing['status'] === 'Approved') {
-                              $badgeClass = 'badge-approved';
-                          } elseif ($listing['status'] === 'Rejected') {
-                              $badgeClass = 'badge-rejected';
-                          }
-                        ?>
-                        <tr>
-                          <td>
-                            <span class="cell-primary"><?= htmlspecialchars($listing['title']) ?></span>
-                            <span class="cell-secondary"><?= htmlspecialchars($listing['location']) ?></span>
-                          </td>
-                          <td>
-                            <form method="POST" action="index.php?page=host-dashboard" class="inline-form">
-                              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
-                              <input type="hidden" name="form_type" value="update_listing_price" />
-                              <input type="hidden" name="listing_id" value="<?= (int) $listing['id'] ?>" />
-                              <input
-                                type="number"
-                                name="base_price"
-                                value="<?= number_format((float) $listing['base_price'], 0, '.', '') ?>"
-                                min="500"
-                                step="100"
-                                class="form-control price-edit-input"
-                                aria-label="Base Price"
-                              />
-                              <button type="submit" class="btn btn-sm-save">Save</button>
-                            </form>
-                          </td>
-                          <td>
-                            <?php if (!empty($listing['photo_path'])): ?>
-                              <a href="<?= htmlspecialchars($listing['photo_path']) ?>" target="_blank" rel="noopener">
-                                View photo
-                              </a>
-                            <?php endif; ?>
-                            <span class="cell-secondary"><?= (int) $listing['photo_count'] ?> photo(s)</span>
-                          </td>
-                          <td>
-                            <span class="badge <?= $badgeClass ?>"><?= htmlspecialchars($listing['status']) ?></span>
-                          </td>
-                          <td>
-                            <form method="POST" action="index.php?page=host-dashboard" class="inline-form">
-                              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
-                              <input type="hidden" name="form_type" value="delete_listing" />
-                              <input type="hidden" name="listing_id" value="<?= (int) $listing['id'] ?>" />
-                              <button type="submit" class="btn btn-reject btn-delete-listing">Delete</button>
-                            </form>
-                          </td>
-                        </tr>
-                      <?php endforeach; ?>
-                    <?php endif; ?>
-                  </tbody>
-                </table>
-              </div>
+                    <?php endforeach; ?>
+                  <?php endif; ?>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
 
         <div class="grid-2-col">
-
-          <section id="seasonalPricingCard" class="card" aria-labelledby="seasonalPricingHeading">
+          <section id="seasonalPricingCard" class="card">
             <div class="card-header">
               <div>
-                <h2 id="seasonalPricingHeading" class="card-title">Dynamic Seasonal Pricing</h2>
-                <p class="card-subtitle">Set nightly rates for weekends and special dates.</p>
+                <h2 class="card-title">Seasonal &amp; Holiday Pricing</h2>
+                <p class="card-subtitle">Configure weekend or peak-season rates for your properties.</p>
               </div>
             </div>
 
-            <form id="seasonalPricingForm" method="POST" action="index.php?page=host-dashboard" novalidate>
+            <form method="POST" action="index.php?page=host-dashboard">
               <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
               <input type="hidden" name="form_type" value="seasonal_pricing" />
+
               <div class="form-group">
-                <label for="seasonalListingSelect" class="form-label">Select Homestay Listing</label>
-                <select id="seasonalListingSelect" name="homestay_listing" class="form-control">
+                <label for="seasonHomestaySelect" class="form-label">Homestay Property</label>
+                <select id="seasonHomestaySelect" name="homestay_id" class="form-control" required>
                   <?php if (empty($hostListings)): ?>
-                    <option value="Srimangal Green Homestay">Srimangal Green Homestay</option>
+                    <option value="">Create a homestay listing first</option>
                   <?php else: ?>
                     <?php foreach ($hostListings as $hl): ?>
-                      <option value="<?= htmlspecialchars($hl['title']) ?>">
-                        <?= htmlspecialchars($hl['title']) ?>
-                      </option>
+                      <option value="<?= (int) $hl['id'] ?>"><?= htmlspecialchars($hl['title']) ?></option>
                     <?php endforeach; ?>
                   <?php endif; ?>
                 </select>
               </div>
 
               <div class="form-row-2">
-                <div class="form-group mb-4">
-                  <label for="seasonTypeSelect" class="form-label">Season/Day Type</label>
-                  <select id="seasonTypeSelect" name="season_type" class="form-control">
+                <div class="form-group">
+                  <label for="season_type" class="form-label">Season Type</label>
+                  <select id="season_type" name="season_type" class="form-control">
                     <option value="Weekend">Weekend</option>
                     <option value="Holiday">Holiday</option>
                     <option value="Custom Dates">Custom Dates</option>
                   </select>
                 </div>
 
-                <div class="form-group mb-4">
-                  <label for="seasonalPriceInput" class="form-label">Price Per Night (&#2547;)</label>
-                  <input
-                    type="number"
-                    id="seasonalPriceInput"
-                    name="price_per_night"
-                    class="form-control"
-                    value="1800.00"
-                    min="500"
-                    step="100"
-                    required
-                  />
+                <div class="form-group">
+                  <label for="price_per_night" class="form-label">Rate / Night (৳)</label>
+                  <input type="number" id="price_per_night" name="price_per_night" class="form-control" min="500" max="50000" placeholder="2800" required />
                 </div>
               </div>
-              <span class="form-hint mb-14">
-                Options: Weekend, Holiday, Custom Dates
-              </span>
 
               <div class="form-row-2">
-                <div class="form-group mb-4">
-                  <label for="seasonStartDate" class="form-label">Start Date</label>
-                  <input
-                    type="text"
-                    id="seasonStartDate"
-                    name="start_date"
-                    class="form-control"
-                    value="12/01/2026"
-                    placeholder="MM/DD/YYYY"
-                    required
-                  />
+                <div class="form-group">
+                  <label for="start_date" class="form-label">Start Date</label>
+                  <input type="date" id="start_date" name="start_date" class="form-control" required />
                 </div>
 
-                <div class="form-group mb-4">
-                  <label for="seasonEndDate" class="form-label">End Date</label>
-                  <input
-                    type="text"
-                    id="seasonEndDate"
-                    name="end_date"
-                    class="form-control"
-                    value="12/20/2026"
-                    placeholder="MM/DD/YYYY"
-                    required
-                  />
+                <div class="form-group">
+                  <label for="end_date" class="form-label">End Date</label>
+                  <input type="date" id="end_date" name="end_date" class="form-control" required />
                 </div>
               </div>
-              <span class="form-hint mb-16">
-                Dates use MM/DD/YYYY. Weekend rates apply to Saturday and Sunday nights in this range.
-              </span>
 
-              <button type="submit" class="btn btn-primary mb-22">
-                Apply Seasonal Price
-              </button>
+              <button type="submit" class="btn btn-primary">Add Seasonal Rule</button>
             </form>
 
             <div class="rules-divider">
-              <div class="section-subrow-tight">
-                <span class="subrow-title">Active pricing rules</span>
-                <span id="seasonalRuleCount" class="card-meta-right">
-                  <?= count($seasonalRules) ?> <?= count($seasonalRules) === 1 ? 'rule' : 'rules' ?>
-                </span>
-              </div>
-
-              <div id="seasonalRulesList">
-                <?php if (empty($seasonalRules)): ?>
-                  <p class="form-hint">No seasonal pricing rules configured yet.</p>
-                <?php else: ?>
-                  <?php foreach ($seasonalRules as $rule): ?>
-                    <div class="seasonal-rule-item">
-                      <div>
-                        <div class="cell-primary rule-name">
-                          <?= htmlspecialchars($rule['season_type']) ?> &middot; <?= htmlspecialchars($rule['homestay_title']) ?>
-                        </div>
-                        <div class="cell-secondary">
-                          <?= htmlspecialchars($rule['start_date']) ?> &ndash; <?= htmlspecialchars($rule['end_date']) ?>
-                        </div>
-                      </div>
-                      <div class="rule-right-group">
-                        <div class="text-right">
-                          <div class="cell-primary rule-price">&#2547;<?= number_format((float) $rule['price_per_night'], 0) ?></div>
-                          <div class="cell-secondary">/ night</div>
-                        </div>
-                        <form method="POST" action="index.php?page=host-dashboard" class="inline-form">
-                          <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
-                          <input type="hidden" name="form_type" value="delete_seasonal_rule" />
-                          <input type="hidden" name="rule_id" value="<?= (int) $rule['id'] ?>" />
-                          <button type="submit" class="btn btn-reject btn-delete-rule">Delete</button>
-                        </form>
-                      </div>
+              <?php if (empty($seasonalRules)): ?>
+                <p class="form-hint">No seasonal pricing rules saved yet.</p>
+              <?php else: ?>
+                <?php foreach ($seasonalRules as $rule): ?>
+                  <div class="seasonal-rule-item">
+                    <div>
+                      <span class="cell-primary"><?= htmlspecialchars($rule['homestay_title']) ?> — <?= htmlspecialchars($rule['season_type']) ?></span>
+                      <span class="cell-secondary"><?= htmlspecialchars($rule['start_date']) ?> to <?= htmlspecialchars($rule['end_date']) ?></span>
                     </div>
-                  <?php endforeach; ?>
-                <?php endif; ?>
-              </div>
+                    <strong>৳<?= number_format((float) $rule['price_per_night'], 0) ?>/night</strong>
+                  </div>
+                <?php endforeach; ?>
+              <?php endif; ?>
             </div>
           </section>
 
-          <section id="bookingManagementCard" class="card" aria-labelledby="bookingManagementHeading">
+          <section id="bookingManagementCard" class="card">
             <div class="card-header">
               <div>
-                <h2 id="bookingManagementHeading" class="card-title">Flexible Booking Management</h2>
-                <p class="card-subtitle">Review negotiated offers before confirming a guest's stay.</p>
+                <h2 class="card-title">Booking Approval Management</h2>
+                <p class="card-subtitle">Toggle instant confirmation or review settled stay bookings manually.</p>
               </div>
             </div>
 
             <div class="instant-booking-bar">
               <div>
-                <div class="subrow-title">Allow Instant Booking</div>
-                <div class="subrow-subtitle">(No manual approval needed)</div>
+                <span class="cell-primary">Instant Booking: <?= ((int) $host['instant_booking'] === 1) ? 'Enabled' : 'Disabled' ?></span>
+                <span class="cell-secondary">When enabled, settled offers confirm automatically.</span>
               </div>
-              <form method="POST" action="index.php?page=host-dashboard" class="toggle-wrap">
+              <form method="POST" action="index.php?page=host-dashboard">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
                 <input type="hidden" name="form_type" value="toggle_instant_booking" />
-                <span id="instantBookingStateText"><?= ((int) $host['instant_booking'] === 1) ? 'On' : 'Off' ?></span>
-                <button
-                  type="submit"
-                  id="instantBookingToggle"
-                  class="toggle-switch <?= ((int) $host['instant_booking'] === 1) ? 'active' : '' ?>"
-                  aria-label="Allow Instant Booking"
-                ></button>
+                <button type="submit" class="btn btn-outline-primary">
+                  <?= ((int) $host['instant_booking'] === 1) ? 'Turn Off' : 'Turn On' ?>
+                </button>
               </form>
-            </div>
-
-            <div class="section-subrow">
-              <span class="subrow-title">Incoming Guest Requests</span>
-              <span id="hostPendingBadge" class="badge badge-info">
-                <?= (int) $pendingRequestCount ?> pending request(s)
-              </span>
             </div>
 
             <div class="table-responsive">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Guest Name</th>
-                    <th>Check-in/Out Dates</th>
-                    <th>Negotiated Price</th>
+                    <th>Guest &amp; Property</th>
+                    <th>Dates</th>
+                    <th>Price</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
-                <tbody id="hostBookingRequestsBody">
+                <tbody>
                   <?php if (empty($bookingRequests)): ?>
                     <tr>
-                      <td colspan="5">No booking requests yet.</td>
+                      <td colspan="5">No bookings yet. Settling a traveler offer below creates a booking here.</td>
                     </tr>
                   <?php else: ?>
-                    <?php foreach ($bookingRequests as $req): ?>
+                    <?php foreach ($bookingRequests as $bk): ?>
                       <?php
-                        $reqBadge = 'badge-pending';
-                        if ($req['status'] === 'Confirmed') {
-                            $reqBadge = 'badge-approved';
-                        } elseif ($req['status'] === 'Rejected') {
-                            $reqBadge = 'badge-rejected';
+                        $bkBadge = 'badge-pending';
+                        if ($bk['status'] === 'Confirmed') {
+                            $bkBadge = 'badge-approved';
+                        } elseif ($bk['status'] === 'Rejected') {
+                            $bkBadge = 'badge-rejected';
                         }
                       ?>
                       <tr>
                         <td>
-                          <span class="cell-primary"><?= htmlspecialchars($req['guest_name']) ?></span>
-                          <span class="cell-secondary"><?= (int) $req['guest_count'] ?> guests &middot; <?= htmlspecialchars($req['homestay_title']) ?></span>
+                          <span class="cell-primary"><?= htmlspecialchars($bk['guest_name']) ?></span>
+                          <span class="cell-secondary"><?= htmlspecialchars($bk['homestay_title']) ?></span>
                         </td>
+                        <td><?= htmlspecialchars($bk['checkin_date']) ?> → <?= htmlspecialchars($bk['checkout_date']) ?></td>
+                        <td>৳<?= number_format((float) $bk['negotiated_price'], 0) ?></td>
+                        <td><span class="badge <?= $bkBadge ?>"><?= htmlspecialchars($bk['status']) ?></span></td>
                         <td>
-                          <span class="d-block"><?= htmlspecialchars($req['checkin_date']) ?></span>
-                          <span class="d-block"><?= htmlspecialchars($req['checkout_date']) ?></span>
-                          <span class="cell-secondary"><?= (int) $req['nights'] ?> nights</span>
-                        </td>
-                        <td>
-                          <span class="cell-primary">&#2547;<?= number_format((float) $req['negotiated_price'], 2) ?></span>
-                          <span class="cell-secondary">Stay total</span>
-                        </td>
-                        <td class="request-status-cell">
-                          <span class="badge <?= $reqBadge ?>"><?= htmlspecialchars($req['status']) ?></span>
-                        </td>
-                        <td class="request-actions-cell">
-                          <div class="action-btns">
-                            <form method="POST" action="index.php?page=host-dashboard" class="inline-form">
-                              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
-                              <input type="hidden" name="form_type" value="booking_request_action" />
-                              <input type="hidden" name="booking_id" value="<?= (int) $req['id'] ?>" />
-                              <input type="hidden" name="booking_action" value="accept" />
-                              <button type="submit" class="btn btn-accept btn-host-accept">Accept</button>
-                            </form>
-
-                            <form method="POST" action="index.php?page=host-dashboard" class="inline-form">
-                              <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
-                              <input type="hidden" name="form_type" value="booking_request_action" />
-                              <input type="hidden" name="booking_id" value="<?= (int) $req['id'] ?>" />
-                              <input type="hidden" name="booking_action" value="reject" />
-                              <button type="submit" class="btn btn-reject btn-host-reject">Reject</button>
-                            </form>
-                          </div>
+                          <?php if ($bk['status'] === 'Pending'): ?>
+                            <div class="action-btns">
+                              <form method="POST" action="index.php?page=host-dashboard" class="inline-form">
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                                <input type="hidden" name="form_type" value="booking_request_action" />
+                                <input type="hidden" name="booking_id" value="<?= (int) $bk['id'] ?>" />
+                                <input type="hidden" name="booking_action" value="accept" />
+                                <button type="submit" class="btn btn-accept">Accept</button>
+                              </form>
+                              <form method="POST" action="index.php?page=host-dashboard" class="inline-form">
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                                <input type="hidden" name="form_type" value="booking_request_action" />
+                                <input type="hidden" name="booking_id" value="<?= (int) $bk['id'] ?>" />
+                                <input type="hidden" name="booking_action" value="reject" />
+                                <button type="submit" class="btn btn-reject">Reject</button>
+                              </form>
+                            </div>
+                          <?php else: ?>
+                            <span class="cell-secondary">Updated</span>
+                          <?php endif; ?>
                         </td>
                       </tr>
                     <?php endforeach; ?>
@@ -572,197 +352,124 @@
                 </tbody>
               </table>
             </div>
-
-            <p id="instantBookingFootnote" class="form-hint mt-14">
-              Instant booking is currently <?= ((int) $host['instant_booking'] === 1) ? 'on' : 'off' ?>. Accepting confirms the booking and updates your monthly earnings analytics in MySQL.
-            </p>
           </section>
-
         </div>
 
-        <section id="ajaxNegotiationCard" class="card negotiation-card-spaced" aria-labelledby="hostNegotiationHeading">
+        <section id="ajaxNegotiationCard" class="card">
           <div class="card-header">
             <div>
-              <h2 id="hostNegotiationHeading" class="card-title">AJAX Guest Negotiation &amp; Price Settlement</h2>
-              <p class="card-subtitle">
-                Read incoming Traveler messages, reply or send a counter-offer via AJAX, or click Accept &amp; Settle to lock in the negotiated stay total.
-              </p>
+              <h2 class="card-title">Traveler Messages &amp; Offer Settlement</h2>
+              <p class="card-subtitle">Reply to travelers via AJAX and accept their latest Taka offer to create a booking.</p>
             </div>
+            <span class="badge badge-info">AJAX Live</span>
           </div>
 
           <div class="negotiation-grid">
             <div>
               <div class="conv-list-header">
-                <span>Traveler conversations</span>
-                <span id="activeConvCount"><?= count($conversations) ?></span>
+                <span>Traveler Threads</span>
+                <span><?= count($conversations) ?></span>
               </div>
 
               <?php if (empty($conversations)): ?>
-                <p class="form-hint">No incoming traveler messages yet.</p>
+                <p class="form-hint">No traveler inquiries yet. Threads appear when a traveler clicks <strong>View / Book</strong> on your approved homestay.</p>
               <?php else: ?>
                 <?php foreach ($conversations as $conv): ?>
-                  <?php
-                    $isActive = $activeConversation && ((int) $activeConversation['id'] === (int) $conv['id']);
-                    $tInitials = user_initials($conv['traveler_name']);
-                    $pillClass = '';
-                    $pillText  = 'Listed · ৳' . number_format((float) $conv['listed_price'], 0);
-                    if (($conv['offer_status'] ?? '') === 'Settled' && $conv['settled_price'] !== null) {
-                        $pillClass = 'pill-settled';
-                        $pillText  = 'Settled · ৳' . number_format((float) $conv['settled_price'], 0);
-                    } elseif ($conv['latest_offer'] !== null) {
-                        $pillClass = 'pill-pending';
-                        $pillText  = 'Offer · ৳' . number_format((float) $conv['latest_offer'], 0);
-                    }
-                  ?>
-                  <div class="conv-item <?= $isActive ? 'active' : '' ?>" data-conv-id="<?= (int) $conv['id'] ?>">
-                    <div class="conv-item-top">
-                      <div class="avatar-circle"><?= htmlspecialchars($tInitials) ?></div>
-                      <div class="conv-name-wrap">
-                        <div class="conv-name">
-                          <span><?= htmlspecialchars($conv['traveler_name']) ?></span>
-                          <span class="conv-time"><?= htmlspecialchars($conv['last_time']) ?></span>
-                        </div>
-                        <div class="conv-role">Traveler</div>
-                      </div>
+                  <a
+                    href="index.php?page=host-dashboard&amp;conv=<?= (int) $conv['id'] ?>#ajaxNegotiationCard"
+                    class="conv-item <?= ($activeConversation && (int) $activeConversation['id'] === (int) $conv['id']) ? 'active' : '' ?>"
+                  >
+                    <div class="conv-name"><?= htmlspecialchars($conv['traveler_name']) ?></div>
+                    <div class="conv-listing">
+                      <?= htmlspecialchars($conv['listing_title']) ?> · <?= htmlspecialchars($conv['offer_status']) ?>
                     </div>
-                    <div class="conv-listing-row">
-                      <div class="conv-listing"><?= htmlspecialchars($conv['listing_title']) ?></div>
-                      <span class="conv-offer-pill <?= $pillClass ?>"><?= htmlspecialchars($pillText) ?></span>
-                    </div>
-                    <div class="conv-preview"><?= htmlspecialchars($conv['last_preview']) ?></div>
-                  </div>
+                  </a>
                 <?php endforeach; ?>
               <?php endif; ?>
             </div>
 
-            <div class="chat-panel" data-viewer-type="partner">
-              <?php
-                $actStatus    = $activeConversation['offer_status'] ?? 'Open';
-                $actSettled   = isset($activeConversation['settled_price']) && $activeConversation['settled_price'] !== null
-                    ? (float) $activeConversation['settled_price'] : null;
-                $actLatest    = isset($activeConversation['latest_offer']) && $activeConversation['latest_offer'] !== null
-                    ? (float) $activeConversation['latest_offer'] : null;
-                $actOfferedBy = $activeConversation['offered_by'] ?? null;
-                $actListed    = (float) ($activeConversation['listed_price'] ?? 0);
-                $actTraveler  = $activeConversation['traveler_name'] ?? 'Traveler';
-
-                $barClass  = '';
-                $canSettle = false;
-                if ($actStatus === 'Settled' && $actSettled !== null) {
-                    $barClass = 'settlement-settled';
-                    $barText  = 'Price Settled at ৳' . number_format($actSettled, 2) . ' — Added to Flexible Booking Management above.';
-                } elseif ($actLatest !== null && $actOfferedBy === 'traveler') {
-                    $barClass  = 'settlement-pending';
-                    $canSettle = true;
-                    $barText   = $actTraveler . ' offered ৳' . number_format($actLatest, 2) . ' (Listed: ৳' . number_format($actListed, 2) . ')';
-                } elseif ($actLatest !== null && $actOfferedBy === 'partner') {
-                    $barText = 'Your counter-offer of ৳' . number_format($actLatest, 2) . ' was sent — waiting for ' . $actTraveler . ' to accept.';
-                } else {
-                    $barText = 'No active price offer yet. Reply or send a counter-offer below.';
-                }
-              ?>
-              <div class="chat-header">
-                <div class="chat-header-left">
-                  <div id="chatHeaderAvatar" class="avatar-circle">
-                    <?= htmlspecialchars(user_initials($actTraveler)) ?>
-                  </div>
+            <div class="chat-panel">
+              <?php if ($activeConversation): ?>
+                <div class="chat-header">
                   <div>
-                    <div id="chatHeaderTitle" class="chat-header-title">
-                      <?= htmlspecialchars($actTraveler . ' · Traveler') ?>
+                    <div class="chat-header-title">
+                      <?= htmlspecialchars($activeConversation['traveler_name']) ?> — <?= htmlspecialchars($activeConversation['listing_title']) ?>
                     </div>
-                    <div id="chatHeaderMeta" class="chat-header-meta">
-                      <?= htmlspecialchars($activeConversation['listing_meta'] ?? 'No conversation selected') ?>
+                    <div class="chat-header-meta">
+                      Listed Rate: ৳<?= number_format((float) $activeConversation['listed_price'], 2) ?>
                     </div>
                   </div>
+                  <span class="badge <?= $activeConversation['offer_status'] === 'Settled' ? 'badge-approved' : 'badge-pending' ?>">
+                    <?= htmlspecialchars($activeConversation['offer_status']) ?>
+                  </span>
                 </div>
-                <div class="text-right">
-                  <div id="chatHeaderPriceLabel" class="chat-price-label">
-                    <?= ($actStatus === 'Settled' && $actSettled !== null) ? 'Settled price' : 'Listed price' ?>
-                  </div>
-                  <div id="chatHeaderPrice" class="chat-price-value">
-                    &#2547;<?= number_format(($actStatus === 'Settled' && $actSettled !== null) ? $actSettled : $actListed, 2) ?>
-                  </div>
+
+                <div id="chatMessagesContainer" class="chat-messages">
+                  <?php if (empty($activeMessages)): ?>
+                    <p id="emptyMessagesHint" class="form-hint">No messages in this thread yet.</p>
+                  <?php else: ?>
+                    <?php foreach ($activeMessages as $msg): ?>
+                      <?php $isMine = ((int) $msg['sender_id'] === $hostId); ?>
+                      <div class="chat-bubble-wrap <?= $isMine ? 'outgoing' : 'incoming' ?>">
+                        <div class="chat-bubble">
+                          <?= htmlspecialchars($msg['message_text']) ?>
+                          <?php if ($msg['offer_price'] !== null): ?>
+                            (Offer: ৳<?= number_format((float) $msg['offer_price'], 2) ?>)
+                          <?php endif; ?>
+                        </div>
+                        <span class="chat-timestamp">
+                          <?= $isMine ? 'You' : htmlspecialchars($msg['sender_name']) ?> · <?= htmlspecialchars(date('g:i A', strtotime($msg['created_at']))) ?>
+                        </span>
+                      </div>
+                    <?php endforeach; ?>
+                  <?php endif; ?>
                 </div>
-              </div>
 
-              <div id="chatMessagesContainer" class="chat-messages" aria-live="polite">
-                <div class="chat-day-divider">Conversation History</div>
+                <div class="settlement-bar <?= $activeConversation['offer_status'] === 'Settled' ? 'settlement-settled' : '' ?>">
+                  <?php if ($activeConversation['offer_status'] === 'Settled'): ?>
+                    <span>
+                      <i class="fa-solid fa-circle-check"></i>
+                      Settled at ৳<?= number_format((float) $activeConversation['settled_price'], 2) ?> — booking added above.
+                    </span>
+                  <?php elseif ($activeConversation['latest_offer'] !== null): ?>
+                    <span>Traveler offered <strong>৳<?= number_format((float) $activeConversation['latest_offer'], 2) ?></strong></span>
+                    <form method="POST" action="index.php?page=host-dashboard" class="inline-form">
+                      <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
+                      <input type="hidden" name="form_type" value="settle_offer" />
+                      <input type="hidden" name="conversation_id" value="<?= (int) $activeConversation['id'] ?>" />
+                      <button type="submit" class="btn btn-accept">
+                        Accept &amp; Settle ৳<?= number_format((float) $activeConversation['latest_offer'], 0) ?>
+                      </button>
+                    </form>
+                  <?php else: ?>
+                    <span>Waiting for traveler to propose a price offer.</span>
+                  <?php endif; ?>
+                </div>
 
-                <?php foreach ($activeMessages as $msg): ?>
-                  <?php
-                    $isMine      = ($msg['sender_type'] === 'partner');
-                    $authorLabel = $isMine ? 'You' : $msg['sender_label'];
-                  ?>
-                  <div class="chat-bubble-wrap <?= $isMine ? 'outgoing' : 'incoming' ?>">
-                    <div class="chat-bubble">
-                      <?= htmlspecialchars($msg['message_text']) ?>
-                      <?php if ($msg['offer_price'] !== null): ?>
-                        <strong>(Offer: &#2547;<?= number_format((float) $msg['offer_price'], 2) ?>)</strong>
-                      <?php endif; ?>
-                    </div>
-                    <div class="chat-timestamp">
-                      <?= htmlspecialchars($authorLabel) ?> &middot; <?= htmlspecialchars($msg['sent_time']) ?>
-                    </div>
-                  </div>
-                <?php endforeach; ?>
-              </div>
-
-              <div id="settlementActionBar" class="settlement-bar <?= $barClass ?>">
-                <span id="settlementStatusText"><?= htmlspecialchars($barText) ?></span>
-                <form id="settleNegotiationForm" method="POST" action="index.php?page=host-dashboard" class="<?= $canSettle ? 'inline-form' : 'inline-form is-hidden' ?>">
+                <form id="ajaxNegotiationForm" class="chat-composer">
+                  <input type="hidden" name="conversation_id" value="<?= (int) $activeConversation['id'] ?>" />
                   <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
-                  <input type="hidden" name="form_type" value="settle_negotiation" />
-                  <input type="hidden" id="settleConversationId" name="conversation_id" value="<?= (int) ($activeConversation['id'] ?? 0) ?>" />
-                  <button type="submit" id="settleOfferBtn" class="btn-settle-offer">
-                    Accept &amp; Settle &#2547;<?= number_format((float) ($actLatest ?? 0), 2) ?>
-                  </button>
-                </form>
-              </div>
 
-              <form id="ajaxNegotiationForm" method="POST" action="index.php?page=host-dashboard" class="chat-composer" novalidate>
-                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>" />
-                <input type="hidden" name="form_type" value="send_negotiation" />
-                <input
-                  type="hidden"
-                  id="negotiationConversationId"
-                  name="conversation_id"
-                  value="<?= (int) ($activeConversation['id'] ?? 0) ?>"
-                />
-
-                <div class="chat-composer-grid">
-                  <div>
-                    <label for="negotiationMessageInput" class="form-label">Reply Message</label>
+                  <div class="chat-composer-reply">
                     <input
                       type="text"
                       id="negotiationMessageInput"
                       name="message"
                       class="form-control"
-                      placeholder="Reply to guest or explain your counter-offer..."
+                      placeholder="Reply to <?= htmlspecialchars($activeConversation['traveler_name']) ?>..."
                       required
                     />
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fa-solid fa-paper-plane"></i> Reply
+                    </button>
                   </div>
-
-                  <div>
-                    <label for="negotiationOfferInput" class="form-label">Counter-Offer (&#2547;)</label>
-                    <input
-                      type="number"
-                      id="negotiationOfferInput"
-                      name="offer_price"
-                      class="form-control"
-                      min="500"
-                      placeholder="Optional"
-                    />
-                  </div>
-
-                  <button type="submit" id="sendAjaxBtn" class="btn btn-primary">
-                    Send via AJAX
-                  </button>
+                  <span id="negotiationCaption" class="form-hint">Replies send instantly via AJAX.</span>
+                </form>
+              <?php else: ?>
+                <div class="chat-messages">
+                  <p class="form-hint">Select a traveler conversation on the left to reply or settle an offer.</p>
                 </div>
-
-                <span id="negotiationCaption" class="form-hint negotiation-caption">
-                  Leave Counter-Offer blank to send a regular message, or enter a price to send a counter-offer via AJAX.
-                </span>
-              </form>
+              <?php endif; ?>
             </div>
           </div>
         </section>
@@ -770,6 +477,6 @@
     </div>
   </div>
 
-  <script src="js/host-dashboard.js"></script>
+  <script src="js/negotiation.js"></script>
 </body>
 </html>
